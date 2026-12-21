@@ -1,0 +1,82 @@
+# Waystone: A Bridge Puzzle — Game Design Document (v1.0)
+
+## 1. Pitch
+
+A rain-washed slate mountain. A survey road lost below the clouds. Carved waystones that still remember how many bridges they carry. **Waystone: A Bridge Puzzle** turns Hashiwokakero into a calm, narrative puzzle expedition for iPhone and iPad: one purchase, fully offline, no timer, no fail state.
+
+- Genre: logic puzzle (number bridges / Hashiwokakero) with light narrative progression and collection.
+- Platform: iPhone + iPad portrait (360×640 logical, scales to 9:16–3:4), English only.
+- Session length: 2–6 minutes per section; 36 sections in the campaign, plus Daily Cairn and Weekly Trail.
+- Business model: paid up front (US$4.99), no ads, no IAP, no subscriptions, no account, no network.
+
+## 2. Core rules
+
+1. Each waystone shows a number from 1 to 6: the exact count of bridges touching it (a double bridge counts as 2).
+2. A bridge joins two stones in the same row or column with no other stone between them.
+3. An adjacent pair carries zero, one or two bridges. Tapping a neighbour cycles 0 → 1 → 2 → 0.
+4. Bridges may not cross.
+5. On completion, all numbers must be met **and** all stones must form one connected network.
+
+Interaction: tap a stone to select it (neighbours ringed); tap a ringed neighbour to add a bridge. Tapping the selected stone cancels. While selected, a stone at its number cannot accept another bridge; a crossing attempt shows a clear denial toast. When all numbers are met but the network is still disconnected, the status line says so.
+
+Stars: par is the number of single bridge units in the solution. `moves ≤ par + 4` → 3★; `≤ par + 10` → 2★; otherwise 1★. Moves count only 0→1 or 1→2 additions; removals do not cost a move; UNDO restores the moves snapshot. Best stars are kept on replay.
+
+## 3. Content structure
+
+| Ridge | Sections | Board sizes | Par range | Highlights |
+|---|---|---|---|---|
+| 1 Mossgate Ridge | w11–w16 | 6×6 | 8–13 | Mossgate Gatepost (cairn 1), Mossgate at Dawn (plate 1) |
+| 2 Fogpine Ridge | w21–w26 | 6×7 → 7×7 | 13–20 | Fogpine Lookout (cairn 3), Fern Stile (cairn 2), Fogpine Lantern (plate 2) |
+| 3 Cairnwell Ridge | w31–w36 | 7×7 → 7×8 | 16–20 | Lantern Cairn, Cairnwell Bell / Mistwell Arch, The Cairnwell Bell (plate 3) |
+| 4 Steelbell Ridge | w41–w46 | 7×8 → 8×8 | 16–24 | Steelbell Post, Shepherd's Rail, Steelbell in Wind (plate 4) |
+| 5 Moonhollow Ridge | w51–w56 | 8×9 → 9×9 | 25–33 | Moonhollow Spring, Night Span, Moonhollow Plate (plate 5) |
+| 6 Skyroot Ridge | w61–w66 | 9×9 | 27–35 | Skyroot Anchor, The Summit Stone (cairns 11–12), Skyroot Plate (plate 6) |
+
+- **12 cairns** (`c1..c12`): awarded on sections 3 and 6 of each ridge, each with an illustrated vista and story text.
+- **6 ridge plates**: awarded on section 6 of each ridge; shown on the next ridge intro and in the Field Atlas.
+- **36 section stories** with 10 speakers: Wren (Apprentice Cartographer), Bram Coel (Stonecutter), Hesper Vane (Innkeeper at Fogpine), Pell (Goatherd), Dame Odile (Bell-Ringer), Ivo Marsh (Surveyor), Sana (Herbalist), Old Tarn (Shepherd), Mote (Ridge Fox), The Quiet Keeper (Skyroot Keeper).
+- **Ending**: finishing w66 first time opens `THE ROAD IS OPEN`, summarising 36 sections, 12/12 cairns, 6/6 plates and total stars.
+- **Daily Cairn**: 8 fixed pools (6×6 n=8 or 7×7 n=11, par 8–15), selected by local date `floor(days) * 7 + 3 mod 8`; marking a day is one-time.
+- **Weekly Trail**: 8 fixed pools (8×9 n=18 or 9×9 n=21, par 28–39), selected by Monday-based week key `floor((days + 3) / 7) mod 8`; first clear awards that week's medallion (Dawn Span, Pine Crossing, High Arch, Fog Rail, Moon Span, Wind Plank, Far Ridge, Sky Bridge).
+
+## 4. Puzzle generation and uniqueness
+
+All 36 campaign, 8 daily and 8 weekly boards were generated offline by a custom generator (`/tmp/waygen` during production; definitions live in `scripts/data.gd`):
+
+1. Sample `n` cells on an `R×C` grid and build the visibility edge graph (same row/column, no stone between).
+2. Grow a random connected, non-crossing spanning network using edge multiplicities 1 or 2, respecting target degree caps (≤6); add at least `min_extra` cycle edges (and at least one double bridge once n≥10).
+3. Prune/limit degrees to keep numbers readable; record par = sum of multiplicities.
+4. Run a constraint-propagation + backtracking solver that enumerates **connected** solutions (stopping at 2) to confirm the board has **exactly one** solution.
+5. Store islands as `[row, col, number]` and the unique solution as `[a, b, multiplicity]` pairs keyed to island indices.
+
+Campaign scaling: 6×6 → 9×9, 7 → 22 islands, par 8 → 35. Every board in `tests/test_rules.gd` is re-validated against data invariants: alignment, visibility, degree sums, no crossings, connectivity, par, and tap-only replay.
+
+## 5. Art and audio direction
+
+- **Palette**: rain-washed slate/indigo backgrounds (`#12233A`, `#0F1A2A`), amber/ochre bridges and carved number highlights, parchment cream cards and modals, misty blue-grey mountains, tiny amber lantern points. High Contrast swaps to black / yellow / cyan.
+- **Backdrop**: layered ridge silhouettes, fine rain, warm moon/sun disc, drifting mist. Title art is a stylised bridge spanning an amber-lit pass.
+- **VistaView**: procedural 12-scene cairn postcards (gatepost, stile, lookout, lantern, bell, arch, post, rail, spring, night span, anchor, summit) and 6 ridge plates (dawn arch, pines, bell, wind, moon, summit).
+- **MedallionView**: 8 procedural medallions with distinct geometry and amber/teal accents.
+- **BridgeBoard**: hexagonal slate waystones with carved numerals, single/double rails, selected ring, neighbour rings, hint rings (dashed) and denial shake-free feedback.
+- **Audio**: 11 small SFX + looping ambient mountain theme synthesized at startup in `synth_audio.gd` (click, select, move, deny, tick, star, job, cairn, plate, medallion, ending) — no audio files shipped.
+
+## 6. UX flows
+
+- **Title**: logo art, BEGIN/CONTINUE/REVISIT THE SURVEY, Daily Cairn, Weekly Trail, Field Atlas, Settings, How to Play, quick toggles HC / Sound / Motion.
+- **Game HUD**: MENU, ridge/section counter (or mode name), moves + par, speaker card with title/intro, board panel, status/hint line, UNDO / HINT / RESET.
+- **Section clear**: story modal with stars, moves/par/hints and story text → cairn modal if earned → plate modal if earned → next ridge intro or ending.
+- **Field Atlas**: scrollable collection of 12 cairn postcards, 6 ridge plates and 8 weekly medallions with locked silhouettes.
+- **Settings**: Larger Text, High Contrast, Sound, Reduce Motion, two-step Reset All Progress; preferences persist across resets.
+- **Persistence**: JSON at `user://waystone_save.json` (`WAYSTONE_SAVE` env override for tests/captures), schema `SAVE_VERSION = 1`; corrupt saves rejected safely. Saves after every move/section/reward/toggle.
+
+## 7. Accessibility and inclusion
+
+- No timer, no fail state, no move limit, no precision or drag gestures; all controls are large labelled buttons.
+- Larger Text scales all font sizes and gaps by 1.15/1.18; modals auto-fit or scroll.
+- High Contrast palette with strong black/yellow/cyan separation; Reduce Motion suppresses decorative motion; Sound toggle.
+- All game copy written in plain English; no external links or UGC inside the app.
+
+## 8. M1 scope vs future milestones
+
+- **M1 (done)**: complete playable game (campaign 36, Daily, Weekly, Field Atlas, Settings), procedural art/audio, rules + UI tests, icon, 3-tier screenshots, store frames, GitHub Pages, CI, docs and App Store metadata.
+- **M4 (later, not started)**: Xcode 27 / iOS 27 SDK archive, ASC record creation, metadata upload, screenshots into `APP_IPHONE_67` / `APP_IPAD_PRO_3GEN_129`, availability excluding mainland China, review submission — scheduled after the existing App Review queue clears and after Echoes: The Velvet Alibi / Harborlight.

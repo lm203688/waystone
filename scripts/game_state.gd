@@ -1,0 +1,633 @@
+extends RefCounted
+# Waystone rules and persistent progress.
+# Hashiwokakero rules: join adjacent visible stones in a row or column with
+# one or two bridges; bridges cannot cross; each stone's bridge count must
+# equal its number; all stones must form one connected network.
+
+const Data = preload("res://scripts/data.gd")
+const SAVE_VERSION := 1
+const DEFAULT_SAVE := "user://waystone_save.json"
+
+const DAILY_POOLS := 8
+const WEEKLY_POOLS := 8
+
+# ── Persisted progress ────────────────────────────────────────────────
+var stars: Dictionary = {}
+var completed_jobs: Dictionary = {}
+var cairns: Dictionary = {}
+var plates: Dictionary = {}
+var medallions: Dictionary = {}
+var daily_done: Dictionary = {}
+var weekly_done: Dictionary = {}
+var campaign_finished: bool = false
+
+# ── Preferences ───────────────────────────────────────────────────────
+var larger_text: bool = false
+var high_contrast: bool = false
+var reduce_motion: bool = false
+var sound_on: bool = true
+
+# ── Session ───────────────────────────────────────────────────────────
+var save_path: String = DEFAULT_SAVE
+var forced_date: String = ""
+var mode: String = "campaign"
+var puzzle: Dictionary = {}
+var puzzle_index: int = -1
+var islands: Array = []
+var edges: Array = []
+var solution_counts: Array = []
+var counts: Array = []
+var degrees: Array = []
+var moves: int = 0
+var hints_used: int = 0
+var selected: int = -1
+var undo_stack: Array = []
+var solved: bool = false
+var last_result: Dictionary = {}
+var last_hint: Dictionary = {}
+
+
+func _init(path_override: String = "") -> void:
+	if path_override != "":
+		save_path = path_override
+	else:
+		var env_path: String = OS.get_environment("WAYSTONE_SAVE")
+		if env_path != "":
+			save_path = env_path
+
+
+# ── Save / load ───────────────────────────────────────────────────────
+
+func has_save() -> bool:
+	return FileAccess.file_exists(save_path)
+
+
+func load_game() -> bool:
+	if not FileAccess.file_exists(save_path):
+		return false
+	var f := FileAccess.open(save_path, FileAccess.READ)
+	if f == null:
+		return false
+	var raw: String = f.get_as_text()
+	f.close()
+	var stripped: String = raw.strip_edges()
+	if not stripped.begins_with("{"):
+		return false
+	var parsed: Variant = JSON.parse_string(stripped)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return false
+	var d: Dictionary = parsed
+	stars = _sanitize_dict(d.get("stars", {}))
+	completed_jobs = _sanitize_dict(d.get("completed_jobs", {}))
+	cairns = _sanitize_dict(d.get("cairns", {}))
+	plates = _sanitize_dict(d.get("plates", {}))
+	medallions = _sanitize_dict(d.get("medallions", {}))
+	daily_done = _sanitize_dict(d.get("daily_done", {}))
+	weekly_done = _sanitize_dict(d.get("weekly_done", {}))
+	campaign_finished = bool(d.get("campaign_finished", false))
+	larger_text = bool(d.get("larger_text", false))
+	high_contrast = bool(d.get("high_contrast", false))
+	reduce_motion = bool(d.get("reduce_motion", false))
+	sound_on = bool(d.get("sound_on", true))
+	return true
+
+
+func _sanitize_dict(v: Variant) -> Dictionary:
+	var out: Dictionary = {}
+	if typeof(v) == TYPE_DICTIONARY:
+		for k in v.keys():
+			out[str(k)] = v[k]
+	return out
+
+
+func save_game() -> bool:
+	var d: Dictionary = {
+		"version": SAVE_VERSION,
+		"stars": stars,
+		"completed_jobs": completed_jobs,
+		"cairns": cairns,
+		"plates": plates,
+		"medallions": medallions,
+		"daily_done": daily_done,
+		"weekly_done": weekly_done,
+		"campaign_finished": campaign_finished,
+		"larger_text": larger_text,
+		"high_contrast": high_contrast,
+		"reduce_motion": reduce_motion,
+		"sound_on": sound_on,
+	}
+	var f := FileAccess.open(save_path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(d))
+	f.close()
+	return true
+
+
+func reset_all_progress() -> void:
+	stars.clear()
+	completed_jobs.clear()
+	cairns.clear()
+	plates.clear()
+	medallions.clear()
+	daily_done.clear()
+	weekly_done.clear()
+	campaign_finished = false
+	puzzle = {}
+	puzzle_index = -1
+	islands = []
+	edges = []
+	counts = []
+	degrees = []
+	selected = -1
+	moves = 0
+	hints_used = 0
+	undo_stack.clear()
+	solved = false
+	last_result = {}
+	last_hint = {}
+	if FileAccess.file_exists(save_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
+	save_game()
+
+
+# ── Dates and pools ───────────────────────────────────────────────────
+
+static func _days_from_civil(y: int, m: int, d: int) -> int:
+	var yy: int = y
+	if m <= 2:
+		yy -= 1
+	var era: int = int(floor(float(yy) / 400.0))
+	var yoe: int = yy - era * 400
+	var mp: int = m - 3 if m > 2 else m + 9
+	var doy: int = int((153 * mp + 2) / 5.0) + d - 1
+	var doe: int = yoe * 365 + int(yoe / 4.0) - int(yoe / 100.0) + doy
+	return era * 146097 + doe - 719468
+
+
+func today_key() -> String:
+	if forced_date != "":
+		return forced_date
+	var dt: Dictionary = Time.get_date_dict_from_system()
+	return "%04d-%02d-%02d" % [int(dt.get("year", 2026)), int(dt.get("month", 1)), int(dt.get("day", 1))]
+
+
+func _parse_date(date_str: String) -> Dictionary:
+	var parts: PackedStringArray = date_str.split("-")
+	if parts.size() != 3:
+		return {"y": 2026, "m": 1, "d": 1}
+	return {"y": int(parts[0]), "m": int(parts[1]), "d": int(parts[2])}
+
+
+func week_key_for(date_str: String) -> int:
+	var p: Dictionary = _parse_date(date_str)
+	var days: int = _days_from_civil(int(p["y"]), int(p["m"]), int(p["d"]))
+	return int(floor(float(days + 3) / 7.0))
+
+
+func daily_index_for(date_str: String) -> int:
+	var p: Dictionary = _parse_date(date_str)
+	var days: int = _days_from_civil(int(p["y"]), int(p["m"]), int(p["d"]))
+	return posmod(days * 7 + 3, DAILY_POOLS)
+
+
+func weekly_index_for(week_key: int) -> int:
+	return posmod(week_key, WEEKLY_POOLS)
+
+
+func daily_done_today() -> bool:
+	return daily_done.has(today_key())
+
+
+func weekly_done_this_week() -> bool:
+	return weekly_done.has(str(week_key_for(today_key())))
+
+
+# ── Campaign queries ──────────────────────────────────────────────────
+
+func total_campaign() -> int:
+	return Data.CAMPAIGN.size()
+
+
+func campaign_done_count() -> int:
+	return completed_jobs.size()
+
+
+func total_stars() -> int:
+	var total: int = 0
+	for k in stars.keys():
+		total += int(stars[k])
+	return total
+
+
+func max_stars() -> int:
+	return total_campaign() * 3
+
+
+func current_campaign_index() -> int:
+	# First incomplete section, or the last section if everything is done.
+	for i in range(Data.CAMPAIGN.size()):
+		if not completed_jobs.has(Data.CAMPAIGN[i]["id"]):
+			return i
+	return Data.CAMPAIGN.size() - 1
+
+
+func is_campaign_unlocked(index: int) -> bool:
+	if index <= 0:
+		return true
+	# Sections unlock linearly within a ridge and ridge by ridge.
+	return completed_jobs.has(Data.CAMPAIGN[index - 1]["id"])
+
+
+func next_campaign_id() -> String:
+	var idx: int = current_campaign_index()
+	for i in range(Data.CAMPAIGN.size()):
+		if not completed_jobs.has(Data.CAMPAIGN[i]["id"]):
+			return Data.CAMPAIGN[i]["id"]
+	return Data.CAMPAIGN[idx]["id"]
+
+
+func cairn_for_job(job: Dictionary) -> int:
+	return int(job.get("cairn", -1))
+
+
+# ── Board construction ────────────────────────────────────────────────
+
+func start_campaign_index(index: int) -> bool:
+	if index < 0 or index >= Data.CAMPAIGN.size():
+		return false
+	mode = "campaign"
+	puzzle_index = index
+	puzzle = Data.CAMPAIGN[index]
+	_setup_board()
+	return true
+
+
+func start_campaign_id(job_id: String) -> bool:
+	for i in range(Data.CAMPAIGN.size()):
+		if Data.CAMPAIGN[i]["id"] == job_id:
+			return start_campaign_index(i)
+	return false
+
+
+func start_daily(date_override: String = "") -> bool:
+	var key: String = date_override if date_override != "" else today_key()
+	mode = "daily"
+	puzzle_index = daily_index_for(key)
+	puzzle = Data.DAILY[puzzle_index]
+	_setup_board()
+	return true
+
+
+func start_weekly(week_override: int = -999999) -> bool:
+	var wk: int = week_override
+	if wk == -999999:
+		wk = week_key_for(today_key())
+	mode = "weekly"
+	puzzle_index = weekly_index_for(wk)
+	puzzle = Data.WEEKLY[puzzle_index]
+	_setup_board()
+	return true
+
+
+func _setup_board() -> void:
+	selected = -1
+	moves = 0
+	hints_used = 0
+	undo_stack.clear()
+	solved = false
+	last_result = {}
+	last_hint = {}
+	counts = []
+	degrees = []
+	edges = []
+	solution_counts = []
+	islands = []
+	for isl in puzzle.get("islands", []):
+		islands.append({"r": int(isl[0]), "c": int(isl[1]), "n": int(isl[2])})
+	var rows: int = int(puzzle["rows"])
+	var cols: int = int(puzzle["cols"])
+	var pos: Dictionary = {}
+	for i in range(islands.size()):
+		pos[Vector2i(int(islands[i]["r"]), int(islands[i]["c"]))] = i
+	for i in range(islands.size()):
+		var r: int = int(islands[i]["r"])
+		var c: int = int(islands[i]["c"])
+		for cc in range(c + 1, cols):
+			if pos.has(Vector2i(r, cc)):
+				edges.append([i, int(pos[Vector2i(r, cc)]), "h"])
+				break
+		for rr in range(r + 1, rows):
+			if pos.has(Vector2i(rr, c)):
+				edges.append([i, int(pos[Vector2i(rr, c)]), "v"])
+				break
+	var lookup: Dictionary = {}
+	for e in range(edges.size()):
+		lookup[_pair_key(int(edges[e][0]), int(edges[e][1]))] = e
+		counts.append(0)
+		solution_counts.append(0)
+	for isl in islands:
+		degrees.append(0)
+	for sol in puzzle.get("solution", []):
+		var k: String = _pair_key(int(sol[0]), int(sol[1]))
+		if lookup.has(k):
+			solution_counts[int(lookup[k])] = int(sol[2])
+
+
+func _pair_key(a: int, b: int) -> String:
+	return "%d:%d" % [mini(a, b), maxi(a, b)]
+
+
+func edge_index(a: int, b: int) -> int:
+	for e in range(edges.size()):
+		var ea: int = int(edges[e][0])
+		var eb: int = int(edges[e][1])
+		if (ea == a and eb == b) or (ea == b and eb == a):
+			return e
+	return -1
+
+
+func _edge_crosses(e1: int, e2: int) -> bool:
+	if e1 == e2:
+		return false
+	var d1: String = edges[e1][2]
+	var d2: String = edges[e2][2]
+	if d1 == d2:
+		return false
+	var hi: int = e1 if d1 == "h" else e2
+	var vi: int = e2 if d1 == "h" else e1
+	var ha: Dictionary = islands[int(edges[hi][0])]
+	var hb: Dictionary = islands[int(edges[hi][1])]
+	var va: Dictionary = islands[int(edges[vi][0])]
+	var vb: Dictionary = islands[int(edges[vi][1])]
+	var h_row: int = int(ha["r"])
+	var h_c1: int = mini(int(ha["c"]), int(hb["c"]))
+	var h_c2: int = maxi(int(ha["c"]), int(hb["c"]))
+	var v_col: int = int(va["c"])
+	var v_r1: int = mini(int(va["r"]), int(vb["r"]))
+	var v_r2: int = maxi(int(va["r"]), int(vb["r"]))
+	return v_r1 < h_row and h_row < v_r2 and h_c1 < v_col and v_col < h_c2
+
+
+func edge_would_cross(e: int) -> bool:
+	for other in range(edges.size()):
+		if other != e and int(counts[other]) > 0 and _edge_crosses(e, other):
+			return true
+	return false
+
+
+func edge_endpoints(e: int) -> Array:
+	return [int(edges[e][0]), int(edges[e][1])]
+
+
+func bridge_count(e: int) -> int:
+	if e < 0 or e >= counts.size():
+		return 0
+	return int(counts[e])
+
+
+func can_add_bridge(e: int) -> bool:
+	if e < 0 or e >= edges.size():
+		return false
+	if int(counts[e]) >= 2:
+		return false
+	var a: int = int(edges[e][0])
+	var b: int = int(edges[e][1])
+	if int(degrees[a]) >= int(islands[a]["n"]) or int(degrees[b]) >= int(islands[b]["n"]):
+		return false
+	if edge_would_cross(e):
+		return false
+	return true
+
+
+# ── Player actions ────────────────────────────────────────────────────
+
+func tap_stone(i: int) -> Dictionary:
+	# Returns {"changed": bool, "message": String, "solved": bool}
+	last_hint = {}
+	if solved:
+		return {"changed": false, "message": "", "solved": true}
+	if i < 0 or i >= islands.size():
+		return {"changed": false, "message": "", "solved": false}
+	if selected == -1:
+		selected = i
+		return {"changed": false, "message": "", "solved": false, "selected": i}
+	if selected == i:
+		selected = -1
+		return {"changed": false, "message": "", "solved": false, "deselected": true}
+	var e: int = edge_index(selected, i)
+	if e < 0:
+		# Distinguish blocked sightline from non-collinear stones.
+		var a: Dictionary = islands[selected]
+		var b: Dictionary = islands[i]
+		if int(a["r"]) == int(b["r"]) or int(a["c"]) == int(b["c"]):
+			return {"changed": false, "message": "Another waystone blocks that line.", "solved": false, "denied": true}
+		return {"changed": false, "message": "Waystones must share a row or column.", "solved": false, "denied": true}
+	var cur: int = int(counts[e])
+	if cur == 2:
+		_push_undo()
+		var ea: int = int(edges[e][0])
+		var eb: int = int(edges[e][1])
+		counts[e] = 0
+		degrees[ea] = int(degrees[ea]) - 2
+		degrees[eb] = int(degrees[eb]) - 2
+		return _after_change()
+	if not can_add_bridge(e):
+		var msg: String = "That waystone is already at its number."
+		if edge_would_cross(e):
+			msg = "Bridges cannot cross."
+		return {"changed": false, "message": msg, "solved": false, "denied": true}
+	_push_undo()
+	var a2: int = int(edges[e][0])
+	var b2: int = int(edges[e][1])
+	counts[e] = cur + 1
+	degrees[a2] = int(degrees[a2]) + 1
+	degrees[b2] = int(degrees[b2]) + 1
+	moves += 1
+	return _after_change()
+
+
+func _push_undo() -> void:
+	undo_stack.append({"counts": counts.duplicate(), "moves": moves, "selected": selected})
+
+
+func undo() -> bool:
+	if undo_stack.is_empty() or solved:
+		return false
+	var snap: Dictionary = undo_stack.pop_back()
+	counts = snap["counts"]
+	moves = int(snap["moves"])
+	selected = -1
+	_recompute_degrees()
+	last_hint = {}
+	return true
+
+
+func reset_board() -> void:
+	if solved:
+		return
+	counts = []
+	for e in range(edges.size()):
+		counts.append(0)
+	degrees = []
+	for i in range(islands.size()):
+		degrees.append(0)
+	moves = 0
+	selected = -1
+	undo_stack.clear()
+	last_hint = {}
+
+
+func _recompute_degrees() -> void:
+	for i in range(degrees.size()):
+		degrees[i] = 0
+	for e in range(edges.size()):
+		var v: int = int(counts[e])
+		if v > 0:
+			degrees[int(edges[e][0])] = int(degrees[int(edges[e][0])]) + v
+			degrees[int(edges[e][1])] = int(degrees[int(edges[e][1])]) + v
+
+
+func all_numbers_met() -> bool:
+	if islands.is_empty():
+		return false
+	for i in range(islands.size()):
+		if int(degrees[i]) != int(islands[i]["n"]):
+			return false
+	return true
+
+
+func is_fully_connected() -> bool:
+	if islands.is_empty():
+		return false
+	var adj: Array = []
+	for i in range(islands.size()):
+		adj.append([])
+	for e in range(edges.size()):
+		if int(counts[e]) > 0:
+			var a: int = int(edges[e][0])
+			var b: int = int(edges[e][1])
+			adj[a].append(b)
+			adj[b].append(a)
+	var seen: Dictionary = {0: true}
+	var q: Array = [0]
+	while not q.is_empty():
+		var cur: int = int(q.pop_front())
+		for nb in adj[cur]:
+			if not seen.has(nb):
+				seen[nb] = true
+				q.append(nb)
+	return seen.size() == islands.size()
+
+
+func is_complete() -> bool:
+	return all_numbers_met() and is_fully_connected()
+
+
+func _after_change() -> Dictionary:
+	selected = -1
+	if is_complete():
+		solved = true
+		last_result = _finish_current()
+		return {"changed": true, "message": "", "solved": true, "result": last_result}
+	var msg: String = ""
+	if all_numbers_met() and not is_fully_connected():
+		msg = "Every number matches, but the road is still in two pieces."
+	return {"changed": true, "message": msg, "solved": false}
+
+
+# ── Hint ──────────────────────────────────────────────────────────────
+
+func hint() -> Dictionary:
+	if solved or islands.is_empty():
+		return {}
+	for e in range(edges.size()):
+		if int(counts[e]) != int(solution_counts[e]):
+			var a: int = int(edges[e][0])
+			var b: int = int(edges[e][1])
+			var remove: bool = int(counts[e]) > int(solution_counts[e])
+			last_hint = {"edge": e, "a": a, "b": b, "remove": remove}
+			hints_used += 1
+			return last_hint
+	return {}
+
+
+# ── Completion and rewards ────────────────────────────────────────────
+
+func stars_for_moves(par: int, m: int) -> int:
+	if m <= par + 4:
+		return 3
+	if m <= par + 10:
+		return 2
+	return 1
+
+
+func _finish_current() -> Dictionary:
+	var par: int = int(puzzle.get("par", 0))
+	var got_stars: int = stars_for_moves(par, moves)
+	var res: Dictionary = {
+		"mode": mode,
+		"stars": got_stars,
+		"moves": moves,
+		"par": par,
+		"hints": hints_used,
+		"first_time": false,
+		"new_cairn": -1,
+		"new_plate": -1,
+		"pennant": -1,
+	}
+	if mode == "campaign":
+		var job_id: String = str(puzzle["id"])
+		res["first_time"] = not completed_jobs.has(job_id)
+		if not completed_jobs.has(job_id):
+			completed_jobs[job_id] = true
+		var prev: int = int(stars.get(job_id, 0))
+		if got_stars > prev:
+			stars[job_id] = got_stars
+		var ci: int = int(puzzle.get("cairn", -1))
+		if ci >= 0 and ci < Data.CAIRNS.size():
+			var cairn_id: String = str(Data.CAIRNS[ci]["id"])
+			if not cairns.has(cairn_id):
+				cairns[cairn_id] = true
+				res["new_cairn"] = ci
+		if int(puzzle["slot"]) == 6:
+			var ridge: int = int(puzzle["ridge"])
+			var pkey: String = str(ridge)
+			if not plates.has(pkey):
+				plates[pkey] = true
+				res["new_plate"] = ridge - 1
+		# campaign finished when all 36 are completed
+		var all_done: bool = completed_jobs.size() >= Data.CAMPAIGN.size()
+		res["campaign_finished"] = all_done
+		if all_done:
+			campaign_finished = true
+		save_game()
+	elif mode == "daily":
+		var key: String = today_key()
+		if not daily_done.has(key):
+			daily_done[key] = got_stars
+			res["first_time"] = true
+			save_game()
+	elif mode == "weekly":
+		var wk: String = str(week_key_for(today_key()))
+		var pool_i: int = int(puzzle_index)
+		if not weekly_done.has(wk):
+			weekly_done[wk] = pool_i
+			medallions[str(pool_i)] = true
+			res["first_time"] = true
+			res["pennant"] = pool_i
+			save_game()
+	last_result = res
+	return res
+
+
+func current_ridge() -> Dictionary:
+	if mode == "campaign" and not puzzle.is_empty():
+		return Data.RIDGES[clampi(int(puzzle["ridge"]) - 1, 0, Data.RIDGES.size() - 1)]
+	return {}
+
+
+func next_job_exists() -> bool:
+	if mode != "campaign":
+		return false
+	return puzzle_index + 1 < Data.CAMPAIGN.size()

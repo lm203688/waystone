@@ -1,0 +1,118 @@
+name: godot-ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.8 (Linux)
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q Godot_v4.8-stable_linux.x86_64.zip
+          chmod +x Godot_v4.8-stable_linux.x86_64
+
+      - name: Install Pillow and xvfb
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-pil xvfb
+
+      - name: Verify project config and main-scene boot
+        run: |
+          grep -q 'run/main_scene="res://scenes/Waystone.tscn"' project.godot
+          timeout 20 ./Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 3 || test $? -eq 124
+
+      - name: Import assets
+        run: ./Godot_v4.8-stable_linux.x86_64 --headless --path . --import
+
+      - name: Rules tests (bridge rules, 36 sections, daily/weekly, save)
+        run: ./Godot_v4.8-stable_linux.x86_64 --headless --path . -s res://tests/test_rules.gd
+
+      - name: UI playthrough (36-section campaign, Daily Cairn, Weekly Trail, Settings)
+        run: ./Godot_v4.8-stable_linux.x86_64 --headless --fixed-fps 60 --path . -s res://tests/test_playthrough.gd
+
+      - name: Capture phone screenshots (25 frames, 720x1280)
+        run: |
+          mkdir -p shots-ci
+          WAYSTONE_SHOT_DIR="$PWD/shots-ci" xvfb-run -a -s "-screen 0 1600x1600x24" \
+            ./Godot_v4.8-stable_linux.x86_64 --path . --resolution 720x1280 \
+            --rendering-driver opengl3 --audio-driver Dummy \
+            -s res://scripts/capture_shots.gd
+          test "$(ls shots-ci/*.png | wc -l)" -eq 25
+
+      - name: Capture tall phone screenshots (25 frames, 1320x2868)
+        run: |
+          mkdir -p shots-tall-ci
+          WAYSTONE_SHOT_DIR="$PWD/shots-tall-ci" \
+            xvfb-run -a -s "-screen 0 1600x3200x24" \
+            ./Godot_v4.8-stable_linux.x86_64 --path . --resolution 1320x2868 \
+            --rendering-driver opengl3 --audio-driver Dummy \
+            -s res://scripts/capture_shots.gd
+          test "$(ls shots-tall-ci/*.png | wc -l)" -eq 25
+
+      - name: Capture iPad portrait screenshots (25 frames, 2064x2752)
+        run: |
+          mkdir -p shots-ipad-ci
+          WAYSTONE_SHOT_DIR="$PWD/shots-ipad-ci" \
+            xvfb-run -a -s "-screen 0 2300x3100x24" \
+            ./Godot_v4.8-stable_linux.x86_64 --path . --resolution 2064x2752 \
+            --rendering-driver opengl3 --audio-driver Dummy \
+            -s res://scripts/capture_shots.gd
+          test "$(ls shots-ipad-ci/*.png | wc -l)" -eq 25
+
+      - name: Verify capture dimensions
+        run: |
+          python3 - <<'PY'
+          from PIL import Image
+          import glob
+          for folder, dims in (("shots-ci", (720, 1280)), ("shots-tall-ci", (1320, 2868)), ("shots-ipad-ci", (2064, 2752))):
+              files = sorted(glob.glob(folder + "/*.png"))
+              assert len(files) == 25, (folder, len(files))
+              for f in files:
+                  with Image.open(f) as im:
+                      assert im.size == dims, (f, im.size, dims)
+          print("capture dimensions OK")
+          PY
+
+      - name: Compose App Store frames and verify Pages
+        run: |
+          mkdir -p store-ci
+          python3 tools/make_store_shots.py shots-tall-ci shots-ipad-ci store-ci
+          test "$(ls store-ci/iphone-*.png | wc -l)" -eq 8
+          test "$(ls store-ci/ipad-*.png | wc -l)" -eq 8
+          python3 tools/check_pages.py
+
+      - name: Upload phone screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: waystone-shots
+          path: shots-ci/*.png
+          if-no-files-found: error
+
+      - name: Upload tall screenshot frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: waystone-tall-shots
+          path: shots-tall-ci/*.png
+          if-no-files-found: error
+
+      - name: Upload iPad portrait screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: waystone-ipad-shots
+          path: shots-ipad-ci/*.png
+          if-no-files-found: error
+
+      - name: Upload App Store frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: waystone-store-shots
+          path: store-ci/*.png
+          if-no-files-found: error

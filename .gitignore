@@ -1,0 +1,12 @@
+.godot/
+build/
+.tools/
+*.p8
+*.p12
+*.mobileprovision
+*.cer
+*.key
+.env*
+.DS_Store
+__pycache__/
+*.pyc

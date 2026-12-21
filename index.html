@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Waystone: A Bridge Puzzle — a calm number-bridge logic puzzle for iPhone and iPad. Join carved waystones with one or two bridges, restore twelve mountain cairns and reopen an old survey road. Paid once, offline, no ads.">
+<title>Waystone: A Bridge Puzzle</title>
+<link rel="icon" type="image/png" href="assets/icon.png">
+<style>
+  :root{--cream:#f7f1e4;--paper:#fffaf0;--sand:#e9d9bd;--slate:#172335;--deep:#0f1a2a;--amber:#e89f36;--rust:#b76320;--mist:#4f7b99;--pine:#2d5a60;--ink:#2a3b4d;--muted:#647281;--line:#dfcfb2}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--cream);color:var(--slate);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--rust);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+  .top{background:rgba(247,241,228,.94);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6;backdrop-filter:blur(10px)}
+  .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px}
+  .brand{display:flex;align-items:center;gap:12px;color:var(--slate);font-weight:800;letter-spacing:.05em}
+  .brand img{width:44px;height:44px;border-radius:12px;display:block;border:2px solid var(--amber)}
+  .nav{display:flex;gap:18px;font-size:13.5px;font-weight:700;flex-wrap:wrap}
+  .nav a{color:var(--slate)} .nav a:hover{color:var(--rust);text-decoration:none}
+  .hero{padding:62px 0 56px;background:
+    radial-gradient(circle at 86% 14%,rgba(232,159,54,.30),transparent 34%),
+    radial-gradient(circle at 6% 84%,rgba(79,123,153,.18),transparent 40%),
+    linear-gradient(180deg,#f7f1e4 0%,#e9eef1 100%)}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:46px;align-items:center}
+  .kicker{font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--rust);text-transform:uppercase;margin:0 0 14px}
+  h1{font-size:clamp(52px,8.4vw,92px);line-height:.9;margin:0 0 18px;font-weight:800;letter-spacing:-.045em}
+  h1 .accent{display:block;color:var(--rust);font-size:.32em;letter-spacing:.14em;margin-top:14px}
+  .lede{font-size:22px;line-height:1.35;max-width:26em;margin:0 0 14px;font-weight:700}
+  .body-copy{color:var(--ink);max-width:35em;margin:0 0 18px}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+  .pills li{font-size:13px;font-weight:700;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 13px;color:var(--slate)}
+  .status{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:700;background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:14px;padding:11px 15px}
+  .hero-art{position:relative;padding:10px 0 0 10px}
+  .hero-art .phone{position:relative;max-width:368px;margin-left:auto;border-radius:38px;border:3px solid var(--amber);box-shadow:0 30px 68px rgba(15,26,42,.30),0 0 0 10px rgba(232,159,54,.10);overflow:hidden;background:var(--slate)}
+  .hero-art .phone img{width:100%;height:auto;display:block}
+  .seal{position:absolute;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;box-shadow:0 8px 20px rgba(15,26,42,.24);border:3px solid var(--cream);text-align:center;line-height:1.12}
+  .seal.s1{width:84px;height:84px;left:-6px;top:46px;transform:rotate(-9deg);background:var(--mist);font-size:10.5px}
+  .seal.s2{width:76px;height:76px;right:-18px;bottom:206px;transform:rotate(7deg);background:var(--rust);font-size:10px}
+  section{padding:60px 0}
+  .alt{background:#edf1f2;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  h2{font-size:clamp(31px,5vw,48px);line-height:1.05;letter-spacing:-.03em;margin:0 0 12px;font-weight:800}
+  h2 em{color:var(--rust);font-style:normal}
+  .sub{color:var(--muted);max-width:50em;margin:0 0 28px;font-size:17px}
+  .story-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:36px;align-items:start}
+  .story-copy p{color:var(--ink);margin:0 0 14px}
+  .quote{background:var(--deep);color:var(--cream);border-radius:20px;padding:22px 24px;font-size:19px;line-height:1.5;font-weight:700;box-shadow:0 18px 44px rgba(15,26,42,.24);border-left:7px solid var(--amber)}
+  .quote small{display:block;margin-top:12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#d7c7a9;font-weight:800}
+  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}
+  .step{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px 20px;box-shadow:0 10px 24px rgba(15,26,42,.08)}
+  .step .n{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--rust);color:#fff;font-weight:800;font-size:15px;margin-bottom:12px}
+  .step:nth-child(2) .n{background:var(--mist)} .step:nth-child(3) .n{background:var(--amber);color:var(--deep)}
+  .step h3{font-size:21px;line-height:1.2;margin:0 0 8px}
+  .step p{font-size:14.5px;line-height:1.6;color:var(--ink);margin:0 0 10px}
+  .step ul{margin:0;padding-left:18px;color:var(--ink);font-size:13.5px;line-height:1.55}
+  .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .gallery figure{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 14px 30px rgba(15,26,42,.10)}
+  .gallery img{width:100%;height:auto;display:block}
+  .gallery figcaption{padding:10px 12px;font-size:12.5px;line-height:1.4;color:var(--muted);font-weight:700}
+  .features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+  .feature{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px 18px;border-top:5px solid var(--amber)}
+  .feature:nth-child(2){border-top-color:var(--mist)} .feature:nth-child(3){border-top-color:var(--pine)} .feature:nth-child(4){border-top-color:var(--rust)} .feature:nth-child(5){border-top-color:#6d8fae} .feature:nth-child(6){border-top-color:#8d6a3f}
+  .feature h3{font-size:19px;line-height:1.25;margin:0 0 8px}
+  .feature p{font-size:14px;line-height:1.6;color:var(--ink);margin:0}
+  .chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+  .chapter{background:var(--paper);border:1px solid var(--line);border-top:5px solid var(--amber);border-radius:18px;padding:17px}
+  .chapter:nth-child(2){border-top-color:var(--mist)} .chapter:nth-child(3){border-top-color:var(--pine)} .chapter:nth-child(4){border-top-color:var(--rust)} .chapter:nth-child(5){border-top-color:#6d8fae} .chapter:nth-child(6){border-top-color:#8d6a3f}
+  .chapter .num{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--muted)}
+  .chapter h3{font-size:19px;line-height:1.2;margin:2px 0 6px}
+  .chapter p{font-size:13.5px;line-height:1.55;color:var(--ink);margin:0}
+  .table{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}
+  .person{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--mist);border-radius:16px;padding:14px 15px}
+  .person:nth-child(3n+2){border-left-color:var(--amber)} .person:nth-child(3n){border-left-color:var(--pine)}
+  .person h3{font-size:16px;line-height:1.2;margin:0 0 4px}
+  .person .role{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mist);margin:0 0 6px}
+  .person p{font-size:13px;line-height:1.5;color:var(--muted);margin:0}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px}
+  .card h3{font-size:21px;line-height:1.25;margin:0 0 10px}
+  .card ul{margin:0;padding-left:18px;color:var(--ink);font-size:14.5px;line-height:1.65}
+  .card li{margin:5px 0}
+  .cta{display:inline-flex;align-items:center;gap:10px;background:var(--rust);color:#fff;font-weight:800;border-radius:14px;padding:13px 18px;margin-top:10px}
+  .cta:hover{text-decoration:none;filter:brightness(1.06)}
+  footer{padding:38px 0 50px;border-top:1px solid var(--line);background:var(--deep);color:#e7e1d4}
+  .foot-grid{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:13.5px}
+  .foot-links{display:flex;gap:18px;flex-wrap:wrap} .foot-links a{color:var(--cream)}
+  @media(max-width:900px){.hero-grid,.story-grid,.two{grid-template-columns:1fr}.steps,.features,.chapters{grid-template-columns:1fr 1fr}.table{grid-template-columns:1fr 1fr}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:620px){.steps,.features,.chapters,.table{grid-template-columns:1fr}.hero-art .phone{max-width:310px;margin:0 auto}}
+</style>
+</head>
+<body id="top">
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon.png" alt="Waystone: A Bridge Puzzle icon"><span>WAYSTONE</span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#how">How to play</a>
+      <a href="#gallery">Screens</a>
+      <a href="#ridges">Ridges</a>
+      <a href="#details">Details</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker">A number-bridge logic puzzle · iPhone &amp; iPad</p>
+        <h1>WAYSTONE<span class="accent">A BRIDGE PUZZLE</span></h1>
+        <p class="lede">Join the stones. Rebuild the old road.</p>
+        <p class="body-copy">A rain-washed survey road has fallen into silence. Every carved waystone keeps a number — the exact count of bridges it remembers. Lay one bridge or two between stones in the same row or column, never let bridges cross, and reconnect the whole ridge. Then walk on to the next cairn.</p>
+        <ul class="pills">
+          <li>36 hand-tested sections</li><li>6 mountain ridges</li><li>12 cairns</li><li>Daily &amp; Weekly</li><li>No timer · No fail</li>
+        </ul>
+        <span class="status">Calm offline puzzle · Paid once · No ads · No IAP</span>
+      </div>
+      <div class="hero-art">
+        <div class="phone"><img src="store/iphone-01.png" alt="Waystone: A Bridge Puzzle App Store title frame"></div>
+        <div class="seal s1">36<br>SECTIONS</div>
+        <div class="seal s2">12<br>CAIRNS</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <p class="kicker">How to play</p>
+      <h2>EVERY NUMBER MUST ADD UP. <em>EVERY STONE MUST CONNECT.</em></h2>
+      <p class="sub">Hashiwokakero, drawn as an old mountain survey. The rules take a minute to learn and the board never rushes you.</p>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><h3>Wake a waystone</h3><p>Tap a carved stone to select it. Stones sharing its row or column with a clear line between them get ringed as neighbours.</p><ul><li>No stone may block the line of sight.</li><li>Tap the selected stone again to cancel.</li></ul></div>
+        <div class="step"><span class="n">2</span><h3>Lay one bridge or two</h3><p>Tap a ringed neighbour to lay a bridge. Tap again to double it; a third tap removes both.</p><ul><li>Bridges never cross.</li><li>A stone never carries more bridges than its number.</li></ul></div>
+        <div class="step"><span class="n">3</span><h3>Close the road</h3><p>When every stone's bridges match its number and all stones form one connected road, the section clears.</p><ul><li>Stars reward fewer moves against par.</li><li>HINT, UNDO and RESET are always one tap away.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="story">
+    <div class="wrap story-grid">
+      <div class="story-copy">
+        <p class="kicker">The story</p>
+        <h2>ONE OLD SURVEY ROAD, <em>LOST BELOW THE CLOUDS.</em></h2>
+        <p>Wren, an apprentice cartographer, arrives at Mossgate Ridge with a folded map and a half-finished survey. The road it shows once ran ridge to ridge across the high country — but the bridges have fallen and the cairns have gone quiet.</p>
+        <p>Each carved waystone remembers the bridges it should carry. Rebuild them section by section, from the mossy gateposts of Mossgate to the wind-scoured stones of Skyroot. Along the way you will meet stonecutters, innkeepers, bell-ringers, shepherds and The Quiet Keeper who waits at the summit.</p>
+        <p>Every third section restores a mountain cairn. Every sixth section clears a ridge and hangs its illustrated plate in your Field Atlas. The final survey opens one road — <strong>THE ROAD IS OPEN</strong>.</p>
+      </div>
+      <div class="quote">“Every stone here still remembers its bridge. You do not have to guess. You only have to listen.”<small>— Bram Coel, Stonecutter</small></div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <div class="wrap">
+      <p class="kicker">From the App Store gallery</p>
+      <h2>SIX RIDGES. <em>ONE BRIDGE AT A TIME.</em></h2>
+      <p class="sub">Rain-washed slate, amber bridges and parchment cards. No clutter, no timer, no fail screen.</p>
+      <div class="gallery">
+        <figure><img src="store/iphone-01.png" alt="Waystone title screen"><figcaption>Join the stones. Rebuild the old road.</figcaption></figure>
+        <figure><img src="store/iphone-02.png" alt="Selecting a waystone"><figcaption>Tap a waystone. Ring its neighbours.</figcaption></figure>
+        <figure><img src="store/iphone-03.png" alt="Laying bridges with a hint"><figcaption>One bridge or two — never crossing.</figcaption></figure>
+        <figure><img src="store/iphone-04.png" alt="Mossgate Gatepost cairn restored"><figcaption>Restore twelve mountain cairns.</figcaption></figure>
+        <figure><img src="store/iphone-05.png" alt="Fogpine Ridge introduction"><figcaption>Six ridges, one old survey road.</figcaption></figure>
+        <figure><img src="store/iphone-06.png" alt="Daily Cairn result"><figcaption>A fresh Daily Cairn every day.</figcaption></figure>
+        <figure><img src="store/iphone-07.png" alt="Weekly Trail medallion result"><figcaption>A weekly trail and eight medallions.</figcaption></figure>
+        <figure><img src="store/iphone-08.png" alt="The Road Is Open ending"><figcaption>Every number met. The road is open.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="features">
+    <div class="wrap">
+      <p class="kicker">Made for quiet thinking</p>
+      <h2>NO TIMERS. NO ADS. <em>NO WORRIES.</em></h2>
+      <div class="features">
+        <div class="feature"><h3>36 hand-tested sections</h3><p>Six ridges, six sections each. Every board has been verified to have exactly one connected, non-crossing solution.</p></div>
+        <div class="feature"><h3>Real local logic</h3><p>HINT reads the board on your device and rings a useful pair. UNDO steps back; RESET clears the board. Nothing is ever lost.</p></div>
+        <div class="feature"><h3>Field Atlas</h3><p>Twelve illustrated cairn postcards, six ridge plates and eight weekly medallions, kept in one quiet collection.</p></div>
+        <div class="feature"><h3>Daily Cairn</h3><p>A fresh smaller board each day, chosen from eight pools by your local date. Replay it whenever you like.</p></div>
+        <div class="feature"><h3>Weekly Trail</h3><p>A larger Monday-to-Sunday crossing from eight pools. Finish it to earn that week's collectible medallion.</p></div>
+        <div class="feature"><h3>Play your way</h3><p>Larger Text (115%), High Contrast, Reduce Motion and Sound On/Off. Every control is a large labelled button.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ridges">
+    <div class="wrap">
+      <p class="kicker">Six ridges to Skyroot</p>
+      <h2>THE ROAD CLIMBS <em>RIDGE BY RIDGE.</em></h2>
+      <div class="chapters">
+        <div class="chapter"><div class="num">RIDGE 1 · 6×6</div><h3>Mossgate Ridge</h3><p>Where the old survey road begins, among wet gateposts and morning rain.</p></div>
+        <div class="chapter"><div class="num">RIDGE 2 · 6×7 → 7×7</div><h3>Fogpine Ridge</h3><p>Pines swallow sound. Hesper keeps a lantern burning at the tree line.</p></div>
+        <div class="chapter"><div class="num">RIDGE 3 · 7×7 → 7×8</div><h3>Cairnwell Ridge</h3><p>A bell, a bell-ringer, and a cairn that answers when the numbers agree.</p></div>
+        <div class="chapter"><div class="num">RIDGE 4 · 7×8 → 8×8</div><h3>Steelbell Ridge</h3><p>Shepherd's rails and wind-cut gaps where every span must hold.</p></div>
+        <div class="chapter"><div class="num">RIDGE 5 · 8×9 → 9×9</div><h3>Moonhollow Ridge</h3><p>Cold springs, night spans and a path that only reads by lantern light.</p></div>
+        <div class="chapter"><div class="num">RIDGE 6 · 9×9</div><h3>Skyroot Ridge</h3><p>The last stones. The Quiet Keeper waits where the road meets the sky.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <p class="kicker">A ridge full of voices</p>
+      <h2>THE MOUNTAINS <em>REMEMBER THEIR PEOPLE.</em></h2>
+      <p class="sub">Ten speakers, twelve cairns and six ridge plates tell one continuous story across the campaign.</p>
+      <div class="table">
+        <div class="person"><h3>Wren</h3><p class="role">Apprentice Cartographer</p><p>Carries the old map and asks the questions the road wants answered.</p></div>
+        <div class="person"><h3>Bram Coel</h3><p class="role">Stonecutter</p><p>Cut the waystones when the survey began and knows what each number means.</p></div>
+        <div class="person"><h3>Hesper Vane</h3><p class="role">Innkeeper at Fogpine</p><p>Keeps a lantern in the window for travellers coming down from the pines.</p></div>
+        <div class="person"><h3>Pell</h3><p class="role">Goatherd</p><p>Reads weather and mountain tracks better than any map.</p></div>
+        <div class="person"><h3>Dame Odile</h3><p class="role">Bell-Ringer</p><p>Ring the old bell when a ridge is whole again.</p></div>
+        <div class="person"><h3>Ivo Marsh</h3><p class="role">Surveyor</p><p>Left the road unfinished and has been waiting for someone to pick it up.</p></div>
+        <div class="person"><h3>Sana</h3><p class="role">Herbalist</p><p>Mends tired legs and points out which stones are safe to trust.</p></div>
+        <div class="person"><h3>Old Tarn</h3><p class="role">Shepherd</p><p>Has crossed every pass in every season, and remembers when the bridges stood.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="details">
+    <div class="wrap">
+      <p class="kicker">A complete survey, priced once</p>
+      <h2>ONE PURCHASE. <em>The whole mountain.</em></h2>
+      <div class="two">
+        <div class="card"><h3>What is inside</h3>
+          <ul>
+            <li>36 campaign sections across 6 ridges, growing from 6×6 to 9×9</li>
+            <li>36 story moments with a recurring cast of ten speakers</li>
+            <li>12 restorable cairns and 6 illustrated ridge plates</li>
+            <li>Daily Cairn (8 pools) and Weekly Trail (8 pools, 8 medallions)</li>
+            <li>Field Atlas collection and a full ending</li>
+            <li>On-device HINT solver, UNDO and RESET on every board</li>
+          </ul>
+        </div>
+        <div class="card"><h3>Respect for the player</h3>
+          <ul>
+            <li>One purchase. No ads, no in-app purchases, no subscriptions.</li>
+            <li>Plays fully offline; all art and audio are generated on device.</li>
+            <li>No account, no analytics, no tracking — Data Not Collected.</li>
+            <li>English-only interface; iPhone and iPad portrait layouts.</li>
+            <li>High Contrast, Reduce Motion, Sound and Larger Text (115%).</li>
+            <li>Two-step Reset All Progress that keeps your display preferences.</li>
+          </ul>
+        </div>
+      </div>
+      <a class="cta" href="support.html">Read the Support &amp; FAQ →</a>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap foot-grid">
+    <span>© 2026 Lixing · Waystone: A Bridge Puzzle</span>
+    <span class="foot-links"><a href="#top">Top</a><a href="privacy.html">Privacy Policy</a><a href="support.html">Support</a></span>
+  </div>
+</footer>
+</body>
+</html>
