@@ -645,7 +645,7 @@ func _show_game(mode: String, job_id: String = "") -> void:
 	# Hint / status
 	_hint_label = _make_label(_hint_default, 11, "semibold", _light_muted(), HORIZONTAL_ALIGNMENT_CENTER, true)
 	_hint_label.name = "HintLabel"
-	_hint_label.custom_minimum_size.y = 28.0
+	_hint_label.custom_minimum_size.y = 42.0
 	vb.add_child(_hint_label)
 
 	# Controls
@@ -799,7 +799,10 @@ func _on_hint_pressed() -> void:
 		return
 	_play_sfx("tick")
 	_board.show_hint(h)
-	var msg: String = "Hint: remove the extra bridge between the ringed stones." if bool(h.get("remove", false)) else "Hint: join the two ringed waystones."
+	var why: String = str(h.get("text", ""))
+	if why == "":
+		why = "Remove the extra bridge between the ringed stones." if bool(h.get("remove", false)) else "Join the two ringed waystones."
+	var msg: String = "Hint: " + why
 	_toast(msg)
 	_set_status(msg)
 
@@ -1296,7 +1299,7 @@ func _open_howto_modal() -> void:
 		"In the Winter Survey, blue sealed spans are already built and locked in place — leave them standing.",
 		"Frostbound waystones wear an ice ring and take single bridges only. A second bridge is not allowed.",
 		"All waystones must form one connected road when you finish.",
-		"Fewer moves earn more stars. HINT rings a useful pair, UNDO steps back, RESET clears the board.",
+		"Fewer moves earn more stars. HINT rings a pair and explains the rule it used — overfull, blocked, forced or survey route. UNDO steps back; RESET clears the board.",
 		"Every third section restores a cairn. Finishing a ridge hangs its illustrated plate in the Field Atlas.",
 		"Daily Cairn refreshes every day. Weekly Trail refreshes each Monday and awards a collectible medallion.",
 	]

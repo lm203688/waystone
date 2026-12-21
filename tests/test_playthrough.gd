@@ -266,7 +266,11 @@ func _run() -> void:
 	check(main.state.moves == 0 and int(main.state.counts[e0]) == 0, "undo removes bridge")
 	_press_button("HintButton"); await _frames(1)
 	check(main.state.hints_used == 1, "hint counts usage")
-	check((_find(main, "HintLabel") as Label).text.begins_with("Hint:"), "hint sets status text")
+	var hint_label_text: String = (_find(main, "HintLabel") as Label).text
+	check(hint_label_text.begins_with("Hint:"), "hint sets status text")
+	check(hint_label_text.contains(str(main.state.last_hint.get("text", "___"))), "hint status includes tutor explanation")
+	check(str(main.state.last_hint.get("tier", "")) in ["overfull", "blocked", "forced", "route"], "hint records a reasoning tier")
+	check(hint_label_text.length() > 40, "hint explanation is substantial")
 	_press_button("Stone%d" % ea); _press_button("Stone%d" % eb); await _frames(1)
 	_press_button("ResetButton"); await _frames(1)
 	check(_button_has_text("ResetButton", "RESET?") and main.state.moves == 1, "first reset press only arms")

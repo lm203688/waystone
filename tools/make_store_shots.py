@@ -29,7 +29,7 @@ FOOTER = "60 sections · 20 cairns · 10 plates · Ledger & streaks · Offline �
 SHOTS = [
     ("01_title.png", "JOIN THE STONES.\nREBUILD THE OLD ROAD.", RUST),
     ("04_stone_selected.png", "TAP A WAYSTONE.\nRING ITS NEIGHBOURS.", MIST),
-    ("05_hint_and_bridges.png", "LAY ONE BRIDGE OR TWO.\nNEVER LET THEM CROSS.", RUST),
+    ("05_hint_and_bridges.png", "ONE BRIDGE OR TWO.\nA HINT THAT EXPLAINS WHY.", RUST),
     ("08_cairn_restored.png", "RESTORE TWELVE\nMOUNTAIN CAIRNS.", MIST),
     ("26_winter_board.png", "THE WINTER SURVEY.\nSEALED SPANS. FROSTBOUND STONES.", RUST),
     ("16_daily_cairn_result.png", "A DAILY CAIRN\nAND A STREAK TO KEEP.", MIST),

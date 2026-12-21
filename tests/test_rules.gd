@@ -20,6 +20,7 @@ func _init() -> void:
 	_test_board_construction()
 	_test_basic_interaction()
 	_test_hint_and_reset()
+	_test_hint_tutor()
 	_test_all_solutions()
 	_test_campaign_flow()
 	_test_daily()
@@ -304,6 +305,154 @@ func _test_basic_interaction() -> void:
 			break
 	_check(found_cross, "found non-solution crossing pair to test")
 	state.reset_board()
+
+
+func _tutor_state(isl: Array, ed: Array, cnt: Array, sol: Array, frost: Dictionary = {}) -> GameState:
+	var st: GameState = GameState.new("/tmp/waystone_tutor_save.json")
+	st.mode = "tutor"
+	st.puzzle = {"id": "tutor", "rows": 4, "cols": 4, "par": 1, "solution": []}
+	st.islands = isl
+	st.edges = ed
+	st.counts = cnt.duplicate()
+	st.solution_counts = sol.duplicate()
+	st.locked_edges = []
+	st.fixed_counts = []
+	for e in range(ed.size()):
+		st.locked_edges.append(false)
+		st.fixed_counts.append(0)
+	st.frost_islands = frost
+	st.degrees = []
+	for i in range(isl.size()):
+		st.degrees.append(0)
+	st._recompute_degrees()
+	st.moves = 0
+	st.hints_used = 0
+	st.solved = false
+	st.selected = -1
+	st.undo_stack.clear()
+	return st
+
+
+func _tap_hint_once(st: GameState, h: Dictionary) -> void:
+	var e: int = int(h.get("edge", -1))
+	if e < 0:
+		return
+	var a: int = int(st.edges[e][0])
+	var b: int = int(st.edges[e][1])
+	if bool(h.get("remove", false)):
+		var guard: int = 0
+		while int(st.counts[e]) > 0 and guard < 4:
+			st.tap_stone(a)
+			st.tap_stone(b)
+			guard += 1
+	else:
+		st.tap_stone(a)
+		st.tap_stone(b)
+
+
+func _test_hint_tutor() -> void:
+	# Overfull stone: 1+1 along one span is over 1 per stone.
+	var over: GameState = _tutor_state(
+		[{"r": 0, "c": 0, "n": 1}, {"r": 0, "c": 2, "n": 1}],
+		[[0, 1, "h"]], [2], [1])
+	var ho: Dictionary = over.hint()
+	_check(str(ho.get("tier", "")) == "overfull", "hint tier overfull")
+	_check(bool(ho.get("remove", false)) and int(ho.get("edge", -1)) == 0, "overfull points at extra span")
+	var hotext: String = str(ho.get("text", ""))
+	_check(hotext.contains("Overfull stone") and hotext.contains("carries 2") and hotext.contains("carved 1"), "overfull explanation is specific")
+	_check(over.hints_used == 1, "overfull hint counts usage")
+	_tap_hint_once(over, ho)
+	_check(int(over.counts[0]) == 0, "clearing overfull span removes both rails")
+	var ho2: Dictionary = over.hint()
+	_check(str(ho2.get("tier", "")) == "forced" and not bool(ho2.get("remove", true)), "after clearing overfull, single bridge is forced")
+	_tap_hint_once(over, ho2)
+	_check(over.solved, "tutor hint recovers overfull board to solved")
+
+	# Blocked road: A still needs 2, but B is already full and A-C can carry only 1.
+	var blocked: GameState = _tutor_state(
+		[{"r": 0, "c": 0, "n": 2}, {"r": 0, "c": 2, "n": 1}, {"r": 2, "c": 0, "n": 1}, {"r": 2, "c": 2, "n": 1}],
+		[[0, 1, "h"], [0, 2, "v"], [1, 3, "v"]], [0, 0, 1], [1, 1, 0])
+	var hb: Dictionary = blocked.hint()
+	_check(str(hb.get("tier", "")) == "blocked", "hint tier blocked")
+	_check(bool(hb.get("remove", false)) and int(hb.get("edge", -1)) == 2, "blocked points at wrong bridge")
+	var hbtext: String = str(hb.get("text", ""))
+	_check(hbtext.contains("Blocked road") and hbtext.contains("needs 2 bridges") and hbtext.contains("carry only 1"), "blocked explanation names capacity gap")
+
+	# Forced single, forced double, second rail and shared-capacity wording.
+	var single: GameState = _tutor_state(
+		[{"r": 0, "c": 0, "n": 1}, {"r": 0, "c": 2, "n": 1}],
+		[[0, 1, "h"]], [0], [1])
+	var hs: Dictionary = single.hint()
+	_check(str(hs.get("tier", "")) == "forced" and not bool(hs.get("remove", true)), "forced single tier")
+	_check(str(hs.get("text", "")).contains("needs 1 bridge, and the ringed span is its only open route"), "forced single grammar and reason")
+	var dbl: GameState = _tutor_state(
+		[{"r": 0, "c": 0, "n": 2}, {"r": 0, "c": 2, "n": 2}],
+		[[0, 1, "h"]], [0], [2])
+	var hd: Dictionary = dbl.hint()
+	_check(str(hd.get("tier", "")) == "forced" and str(hd.get("text", "")).contains("Build a double bridge"), "forced double explanation")
+	var rail: GameState = _tutor_state(
+		[{"r": 0, "c": 0, "n": 2}, {"r": 0, "c": 2, "n": 2}],
+		[[0, 1, "h"]], [1], [2])
+	var hr: Dictionary = rail.hint()
+	_check(str(hr.get("tier", "")) == "forced" and str(hr.get("text", "")).contains("second rail"), "forced second rail explanation")
+	var capst: GameState = _tutor_state(
+		[{"r": 0, "c": 0, "n": 2}, {"r": 0, "c": 2, "n": 1}, {"r": 2, "c": 0, "n": 1}],
+		[[0, 1, "h"], [0, 2, "v"]], [0, 0], [1, 1])
+	var hc: Dictionary = capst.hint()
+	_check(str(hc.get("tier", "")) == "forced" and str(hc.get("text", "")).contains("other open spans can carry only 1"), "forced capacity explanation")
+
+	# Route fallback: 2x2 cycle with no local deduction from empty.
+	var cyc: GameState = _tutor_state(
+		[{"r": 0, "c": 0, "n": 2}, {"r": 0, "c": 2, "n": 2}, {"r": 2, "c": 0, "n": 2}, {"r": 2, "c": 2, "n": 2}],
+		[[0, 1, "h"], [0, 2, "v"], [1, 3, "v"], [2, 3, "h"]], [0, 0, 0, 0], [1, 1, 1, 1])
+	var hcy: Dictionary = cyc.hint()
+	_check(str(hcy.get("tier", "")) == "route", "hint tier route when no local rule fires")
+	_check(str(hcy.get("text", "")).contains("Survey route"), "route explanation is transparent")
+
+	# Full hint-following sweep over all 60 campaign + winter boards.
+	var tiers: Dictionary = {}
+	for mode in ["campaign", "winter"]:
+		var arr: Array = Data.CAMPAIGN if mode == "campaign" else Data.WINTER
+		for p in arr:
+			var st: GameState = GameState.new("/tmp/waystone_tutor_save.json")
+			st.forced_date = "2026-12-21"
+			if mode == "campaign":
+				st.start_campaign_id(str(p["id"]))
+			else:
+				st.start_winter_id(str(p["id"]))
+			var steps: int = 0
+			while not st.solved and steps < 120:
+				var h: Dictionary = st.hint()
+				if h.is_empty():
+					break
+				var tier: String = str(h.get("tier", ""))
+				tiers[tier] = int(tiers.get(tier, 0)) + 1
+				_tap_hint_once(st, h)
+				steps += 1
+			_check(st.solved, "following hints solves %s %s" % [mode, str(p["id"])])
+			_check(steps < 120, "hint sequence converges for %s %s" % [mode, str(p["id"])])
+	_check(int(tiers.get("forced", 0)) > 0, "hint sweep exercises forced deductions")
+	_check(int(tiers.get("route", 0)) > 0, "hint sweep exercises route fallback")
+
+	# Recovery from a deliberate wrong bridge on a real board.
+	for wid in ["w13", "w25", "w42"]:
+		var rec: GameState = GameState.new("/tmp/waystone_tutor_save.json")
+		rec.start_campaign_id(wid)
+		for e in range(rec.edges.size()):
+			if int(rec.solution_counts[e]) == 0:
+				var wa: int = int(rec.edges[e][0])
+				var wb: int = int(rec.edges[e][1])
+				rec.tap_stone(wa)
+				rec.tap_stone(wb)
+				break
+		var rsteps: int = 0
+		while not rec.solved and rsteps < 150:
+			var rh: Dictionary = rec.hint()
+			if rh.is_empty():
+				break
+			_tap_hint_once(rec, rh)
+			rsteps += 1
+		_check(rec.solved, "hints recover deliberate wrong bridge on %s" % wid)
 
 
 func _test_hint_and_reset() -> void:

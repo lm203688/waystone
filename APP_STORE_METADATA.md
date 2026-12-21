@@ -67,7 +67,7 @@ A COMPLETE GAME, PRICED ONCE
 • Daily Cairn and Weekly Trail with 8 collectible medallions
 • A Field Atlas for cairn postcards, ridge plates and medallions
 • Survey Ledger with ranks, daily streaks, perfect-clear counts and a copyable result summary
-• On-device hint solver, undo and reset on every board
+• Explainable on-device hint tutor (overfull, blocked, forced, route), undo and reset on every board
 • Daily and Weekly results (plus both endings) can be copied as a clean text summary — no account, no network
 • Every board verified to have exactly one connected, non-crossing solution
 
@@ -92,20 +92,20 @@ bridge puzzle,logic,number,hashiwokakero,offline,premium,relaxing,daily,weekly,n
 - 截图顺序与主题：
   1. Title — Join the stones. Rebuild the old road.
   2. Selected waystone — Tap a waystone. Ring its neighbours.
-  3. Bridges + hint — Lay one bridge or two. Never let them cross.
+  3. Bridges + hint — One bridge or two. A hint that explains why.
   4. Mossgate Gatepost cairn — Restore twelve mountain cairns.
   5. Winter Survey board — Sealed spans. Frostbound stones.
   6. Daily Cairn result — A fresh Daily Cairn every single day.
   7. Weekly Trail medallion — A weekly trail. Eight collectible medallions.
   8. Winter ending — Two surveys. One winter road.
-- 本地三档原始截图：`shots/`（720×1280，35 张）、`shots_tall/`（1320×2868，35 张）、`shots_wide/`（2064×2752，35 张）。
+- 本地三档原始截图：`shots/`（720×1280，36 张）、`shots_tall/`（1320×2868，36 张）、`shots_wide/`（2064×2752，36 张）。
 
 ## App Review Information（提审时填写）
 
 - **Sign-in required**: No — the game has no account, no login and no network calls.
 - **Demo account**: Not needed.
-- **Notes**: Waystone: A Bridge Puzzle is a fully offline paid logic puzzle (Hashiwokakero / number bridges). The entire game is unlocked from launch: 36 campaign sections across 6 ridges, 24 Winter Survey sections across 4 passes, sealed spans, frostbound stones, 20 cairns, 10 plates, two endings, Daily Cairn (one board per local date from 8 pools) and Weekly Trail (one per Monday–Sunday week from 8 pools, 8 medallions), plus a local Survey Ledger with ranks, daily streaks and text summaries copied only to the device clipboard on request. Every board is verified to have exactly one connected, non-crossing solution; HINT runs on device, UNDO and RESET are always available; there is no timer or fail state. Settings includes Larger Text (115%), High Contrast, Reduce Motion, Sound and a two-step Reset All Progress. No ads, no in-app purchases, no subscriptions, no analytics, no third-party SDKs, and no permissions are requested.
-- **Review attachments (M4)**: simulator walkthrough video showing title → section select/lay bridge/undo/hint/reset → story → cairn → ridge plate → ridge intro → Daily Cairn result (streak + COPY RESULT) → Weekly medallion result → campaign ending → Winter Survey board with sealed span denial and frostbound rule → winter cairn/pass plate/pass intro → THE WINTER ROAD → Survey Ledger rank/streak/perfect-clear summary → Settings/Larger Text/Reset, plus iPad and iPhone screenshots.
+- **Notes**: Waystone: A Bridge Puzzle is a fully offline paid logic puzzle (Hashiwokakero / number bridges). The entire game is unlocked from launch: 36 campaign sections across 6 ridges, 24 Winter Survey sections across 4 passes, sealed spans, frostbound stones, 20 cairns, 10 plates, two endings, Daily Cairn (one board per local date from 8 pools) and Weekly Trail (one per Monday–Sunday week from 8 pools, 8 medallions), plus a local Survey Ledger with ranks, daily streaks and text summaries copied only to the device clipboard on request. Every board is verified to have exactly one connected, non-crossing solution; HINT runs on device and explains overfull, blocked, forced or survey-route reasoning, UNDO and RESET are always available; there is no timer or fail state. Settings includes Larger Text (115%), High Contrast, Reduce Motion, Sound and a two-step Reset All Progress. No ads, no in-app purchases, no subscriptions, no analytics, no third-party SDKs, and no permissions are requested.
+- **Review attachments (M5)**: simulator walkthrough video showing title → section select/lay bridge/undo/hint/reset → story → cairn → ridge plate → ridge intro → Daily Cairn result (streak + COPY RESULT) → Weekly medallion result → campaign ending → Winter Survey board with sealed span denial and frostbound rule → winter cairn/pass plate/pass intro → THE WINTER ROAD → Survey Ledger rank/streak/perfect-clear summary → Settings/Larger Text/Reset, plus iPad and iPhone screenshots.
 
 ## Privacy questionnaire notes
 
@@ -117,12 +117,12 @@ bridge puzzle,logic,number,hashiwokakero,offline,premium,relaxing,daily,weekly,n
 ## Review-risk checklist
 
 - 4.3 spam/duplicate: Waystone is a number-bridge (Hashiwokakero) logic puzzle — a genre not present elsewhere in this catalogue — with original procedural slate/amber art, new title/screenshots, a new survey-road story/cast and genuinely distinct visibility + connectivity rules.
-- 2.1 performance: full 60-section campaign (36 campaign + 24 winter), Daily and Weekly, Field Atlas, Survey Ledger and Settings exercised through headless UI playthrough (774 checks) and 35 deterministic captures at phone, tall phone and iPad sizes; rules suite 16638 checks.
+- 2.1 performance: full 60-section campaign (36 campaign + 24 winter), Daily and Weekly, Field Atlas, Survey Ledger and Settings exercised through headless UI playthrough (777 checks) and 36 deterministic captures at phone, tall phone and iPad sizes; rules suite 16780 checks.
 - 5.1.1 privacy: no account, no data collection, no permissions; optional copy-result writes plain text only to the device clipboard and never reads it; privacy policy and support pages shipped.
 - 3.1.1 IAP: none; paid up-front only.
 - 4.2 minimum functionality: complete 60-section campaign across two surveys, two offline retention modes, 20 cairns, 10 plates, 8 medallions, hint/undo, accessibility settings.
 - Availability excludes China mainland per user rule; all other territories remain on sale.
-- New-project SDK rule: when M4 begins, archive with Xcode 27 / iOS 27 SDK (not Xcode 26).
+- New-project SDK rule: when M5 begins, archive with Xcode 27 / iOS 27 SDK (not Xcode 26).
 
 ## Pages
 

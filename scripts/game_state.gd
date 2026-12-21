@@ -773,20 +773,165 @@ func _after_change() -> Dictionary:
 	return {"changed": true, "message": msg, "solved": false}
 
 
-# ── Hint ──────────────────────────────────────────────────────────────
+# ── Hint / Surveyor's Tutor ────────────────────────────────────────────
+# Hints explain themselves. Local deductions run first (overfull stone,
+# blocked crossing, forced bridge), then the completed survey is used as
+# a transparent route hint when the local rules do not force a move yet.
 
 func hint() -> Dictionary:
 	if solved or islands.is_empty():
 		return {}
+	var h: Dictionary = _hint_overfull()
+	if h.is_empty():
+		h = _hint_blocked()
+	if h.is_empty():
+		h = _hint_forced()
+	if h.is_empty():
+		h = _hint_route()
+	if h.is_empty():
+		return {}
+	hints_used += 1
+	last_hint = h
+	return h
+
+
+func _hint_payload(e: int, remove: bool, tier: String, text: String) -> Dictionary:
+	var a: int = int(edges[e][0])
+	var b: int = int(edges[e][1])
+	return {"edge": e, "a": a, "b": b, "remove": remove, "tier": tier, "text": text}
+
+
+func _hint_wrong_edge(only_island: int = -1) -> int:
 	for e in range(edges.size()):
-		if int(counts[e]) != int(solution_counts[e]):
-			var a: int = int(edges[e][0])
-			var b: int = int(edges[e][1])
-			var remove: bool = int(counts[e]) > int(solution_counts[e])
-			last_hint = {"edge": e, "a": a, "b": b, "remove": remove}
-			hints_used += 1
-			return last_hint
+		if bool(locked_edges[e]) or int(counts[e]) <= 0:
+			continue
+		if only_island >= 0 and int(edges[e][0]) != only_island and int(edges[e][1]) != only_island:
+			continue
+		if int(counts[e]) > int(solution_counts[e]):
+			return e
+	return -1
+
+
+# Additional bridge capacity still available on edge e, assuming both
+# endpoints stay within their carved numbers (and frost / crossing rules).
+func _hint_edge_capacity(e: int) -> int:
+	if e < 0 or e >= edges.size() or bool(locked_edges[e]):
+		return 0
+	var cur: int = int(counts[e])
+	if cur >= 2:
+		return 0
+	var a: int = int(edges[e][0])
+	var b: int = int(edges[e][1])
+	var ra: int = int(islands[a]["n"]) - int(degrees[a])
+	var rb: int = int(islands[b]["n"]) - int(degrees[b])
+	if ra <= 0 or rb <= 0:
+		return 0
+	if cur == 0 and edge_would_cross(e):
+		return 0
+	var cap: int = mini(2 - cur, mini(ra, rb))
+	if frost_islands.has(a) or frost_islands.has(b):
+		cap = mini(cap, 1 - cur)
+	return maxi(cap, 0)
+
+
+func _hint_overfull() -> Dictionary:
+	for i in range(islands.size()):
+		var n: int = int(islands[i]["n"])
+		var d: int = int(degrees[i])
+		if d <= n:
+			continue
+		var e: int = _hint_wrong_edge(i)
+		if e >= 0:
+			var text: String = "Overfull stone — it carries %d bridges but is carved %d. Tap the ringed span until it clears, then rebuild only what the stone allows." % [d, n]
+			return _hint_payload(e, true, "overfull", text)
 	return {}
+
+
+func _hint_blocked() -> Dictionary:
+	for i in range(islands.size()):
+		var n: int = int(islands[i]["n"])
+		var d: int = int(degrees[i])
+		if d > n:
+			continue
+		var rem: int = n - d
+		if rem <= 0:
+			continue
+		var total_cap: int = 0
+		for e in range(edges.size()):
+			if int(edges[e][0]) == i or int(edges[e][1]) == i:
+				total_cap += _hint_edge_capacity(e)
+		if rem > total_cap:
+			var we: int = _hint_wrong_edge(-1)
+			if we >= 0:
+				var bw: String = "bridge" if rem == 1 else "bridges"
+				var text: String = "Blocked road — this stone still needs %d %s, but its open spans can carry only %d. Tap the ringed span until it clears to reopen the crossing." % [rem, bw, total_cap]
+				return _hint_payload(we, true, "blocked", text)
+	return {}
+
+
+func _hint_forced() -> Dictionary:
+	for i in range(islands.size()):
+		var n: int = int(islands[i]["n"])
+		var rem: int = n - int(degrees[i])
+		if rem <= 0:
+			continue
+		var candidates: Array = []
+		var total_cap: int = 0
+		for e in range(edges.size()):
+			if int(edges[e][0]) != i and int(edges[e][1]) != i:
+				continue
+			var cap: int = _hint_edge_capacity(e)
+			if cap > 0:
+				candidates.append([e, cap])
+				total_cap += cap
+		if candidates.is_empty() or rem > total_cap:
+			continue
+		for pair in candidates:
+			var e: int = int(pair[0])
+			var cap: int = int(pair[1])
+			var required: int = rem - (total_cap - cap)
+			if required <= 0:
+				continue
+			var cur: int = int(counts[e])
+			var other_cap: int = total_cap - cap
+			var bw: String = "bridge" if rem == 1 else "bridges"
+			var text: String = ""
+			if required >= 2:
+				text = "Forced move — this stone still needs %d %s, and the ringed span is the only place for them. Build a double bridge." % [rem, bw]
+			elif cur == 1:
+				text = "Forced move — this stone still needs %d %s, and the ringed span must take the second rail." % [rem, bw]
+			elif other_cap <= 0:
+				text = "Forced move — this stone still needs %d %s, and the ringed span is its only open route. Join the ringed waystones." % [rem, bw]
+			else:
+				text = "Forced move — this stone still needs %d %s, but its other open spans can carry only %d. Join the ringed span." % [rem, bw, other_cap]
+			return _hint_payload(e, false, "forced", text)
+	return {}
+
+
+func _hint_route() -> Dictionary:
+	var e: int = -1
+	for k in range(edges.size()):
+		if int(counts[k]) != int(solution_counts[k]):
+			e = k
+			break
+	if e < 0:
+		return {}
+	var cur: int = int(counts[e])
+	var sol: int = int(solution_counts[e])
+	var remove: bool = cur > sol
+	var text: String = ""
+	if remove:
+		if sol == 0:
+			text = "Survey route — the ringed span is not part of the finished road. Clear it."
+		else:
+			text = "Survey route — the ringed span carries only a single bridge in the finished road. Clear it and rebuild just one rail."
+	elif sol == 2 and cur == 1:
+		text = "Survey route — the ringed span is a double bridge. Add the second rail."
+	elif sol == 2:
+		text = "Survey route — the ringed span is a double bridge. Join the ringed waystones twice."
+	else:
+		text = "Survey route — the ringed span carries a single bridge. Join the ringed waystones."
+	return _hint_payload(e, remove, "route", text)
 
 
 # ── Completion and rewards ────────────────────────────────────────────

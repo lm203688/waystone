@@ -455,6 +455,30 @@ func _run() -> void:
 	await _shot("35_ledger_master.png")
 	_press("LedgerCloseButton"); await _frames(1)
 
+	# ── Surveyor's Tutor hint explanation (M4) ──────────────────────────
+	s = main.state
+	s.completed_jobs = {}
+	s.stars = {}
+	s.cairns = {}
+	s.plates = {}
+	s.campaign_finished = false
+	s.winter_completed = {}
+	s.winter_stars = {}
+	s.winter_cairns = {}
+	s.winter_plates = {}
+	s.winter_finished = false
+	s.larger_text = false
+	s.high_contrast = false
+	s.reduce_motion = false
+	s.sound_on = true
+	s.save_game()
+	main._show_title(); await _frames(2)
+	_press("StartButton"); await _frames(2)
+	_apply_units(Data.CAMPAIGN[0]["solution"], 1); await _frames(1)
+	_press("HintButton"); await _frames(2)
+	await _shot("36_hint_tutor.png")
+	print("tutor capture hint: ", str(main.state.last_hint.get("text", "")))
+
 	if FileAccess.file_exists(save_path):
 		DirAccess.remove_absolute(save_path)
 	main.queue_free()

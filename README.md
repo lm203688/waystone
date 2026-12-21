@@ -14,7 +14,7 @@ Every carved waystone shows the exact number of bridges it carries. Join stones 
 - **Daily Cairn** (8 pools chosen by local date) and **Weekly Trail** (8 pools, Monday–Sunday weeks, 8 collectible medallions).
 - **Survey Ledger**: rank ladder from New Recruit to Master Surveyor, campaign/winter totals, perfect clears, daily streaks (current + best), days marked, weekly trails; **COPY RESULT / COPY SUMMARY** copies a clean text summary to the device clipboard (no network).
 - **Genuine puzzle rules**: adjacent visibility, single/double bridges, no crossings, degree sums and full connectivity. Every board is generated and verified to have exactly one connected solution.
-- **On-device HINT solver**, UNDO and two-step RESET; stars compare moves to par (par+4 for 3★, par+10 for 2★).
+- **Explainable HINT tutor**: checks overfull stones, blocked roads and forced bridges locally, explains the rule it used, and falls back to a clearly labelled survey-route hint; UNDO and two-step RESET; stars compare moves to par (par+4 for 3★, par+10 for 2★).
 - **Accessibility**: Larger Text (115%), High Contrast, Reduce Motion, Sound On/Off; all controls are large labelled buttons.
 - **Paid once, fully offline**: no ads, no IAP, no subscriptions, no account, no analytics, no permissions. English-only UI.
 
@@ -32,9 +32,9 @@ scripts/data.gd         36 campaign + 24 winter + 8 daily + 8 weekly puzzle defi
 scripts/game_state.gd   rules engine (incl. sealed/frost rules), move/undo/hint, rewards, persistence
 scripts/main.gd         title, game HUD, modals, Field Atlas, Settings
 scripts/bridge_board.gd interactive waystone board (Stone0..N buttons + custom drawing)
-scripts/capture_shots.gd deterministic 35-shot driver (phone / tall / iPad tiers)
-tests/test_rules.gd     rules, all 60+8+8 solutions, streaks, ranks, share text, persistence (16638 checks)
-tests/test_playthrough.gd full UI flow with real buttons incl. Winter Survey, ledger and copy result (774 checks)
+scripts/capture_shots.gd deterministic 36-shot driver (phone / tall / iPad tiers)
+tests/test_rules.gd     rules, all 60+8+8 solutions, tutor hints, streaks, ranks, share text, persistence (16780 checks)
+tests/test_playthrough.gd full UI flow with real buttons incl. Winter Survey, ledger, tutor hint text and copy result (777 checks)
 tools/make_store_shots.py  App Store frame compositor (8 iPhone + 8 iPad)
 tools/check_pages.py    static site / dimensions validator
 ```
@@ -61,6 +61,6 @@ python3 tools/check_pages.py
 ## Release status
 
 - v1.0 / build 1 · Bundle `com.lixing.waystone` · SKU `WAYSTONE001` · US$4.99 · availability excludes mainland China · Games → Puzzle.
-- **M3 complete (local)**: Survey Ledger, daily streaks, rank ladder and copy-result summaries added; rules 16638 checks / UI 774 checks green, 105 captures across three tiers, 16 refreshed store frames, Pages and CI updated.
+- **M4 complete (local)**: The Surveyor's Tutor adds explainable overfull / blocked / forced / survey-route hints; rules 16780 checks / UI 777 checks green, 108 captures across three tiers (36 per tier), 16 refreshed store frames, Pages and CI updated.
 - App Store Connect record, iOS archive and submission for Waystone are not created yet — the existing review queue is still clearing first.
-- See `GDD.md`, `docs/M1_BUILD_REPORT.md`, `docs/M2_BUILD_REPORT.md`, `docs/M3_BUILD_REPORT.md` and `APP_STORE_METADATA.md`.
+- See `GDD.md`, `docs/M1_BUILD_REPORT.md`, `docs/M2_BUILD_REPORT.md`, `docs/M3_BUILD_REPORT.md`, `docs/M4_BUILD_REPORT.md` and `APP_STORE_METADATA.md`.

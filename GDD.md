@@ -63,7 +63,7 @@ Campaign scaling: 6×6 → 9×9, 7 → 22 islands, par 8 → 35. Every board in 
 ## 6. UX flows
 
 - **Title**: logo art, BEGIN/CONTINUE/REVISIT THE SURVEY, Winter Survey, Daily Cairn + daily streak line, Weekly Trail, Field Atlas, Survey Ledger, Settings, How to Play, quick toggles HC / Sound / Motion.
-- **Game HUD**: MENU, ridge/section counter (or mode name), moves + par, speaker card with title/intro, board panel, status/hint line, UNDO / HINT / RESET.
+- **Game HUD**: MENU, ridge/section counter (or mode name), moves + par, speaker card with title/intro, board panel, status/hint line (tutor hints show their rule in plain English), UNDO / HINT / RESET.
 - **Section clear**: story modal with stars, moves/par/hints and story text → cairn modal if earned → plate modal if earned → next ridge intro or ending.
 - **Field Atlas**: scrollable collection of 12 campaign cairn postcards, 8 winter cairn postcards, 6 ridge plates, 4 pass plates and 8 weekly medallions with locked silhouettes.
 - **Settings**: Larger Text, High Contrast, Sound, Reduce Motion, two-step Reset All Progress; preferences persist across resets.
@@ -74,13 +74,14 @@ Campaign scaling: 6×6 → 9×9, 7 → 22 islands, par 8 → 35. Every board in 
 - No timer, no fail state, no move limit, no precision or drag gestures; all controls are large labelled buttons.
 - Larger Text scales all font sizes and gaps by 1.15/1.18; modals auto-fit or scroll.
 - High Contrast palette with strong black/yellow/cyan separation; Reduce Motion suppresses decorative motion; Sound toggle.
-- All game copy written in plain English; no external links or UGC inside the app.
+- All game copy written in plain English; HINT explanations spell out overfull, blocked, forced and survey-route reasoning; no external links or UGC inside the app.
 
 ## 8. M1 scope vs future milestones
 
 - **M1 (done)**: complete playable game (campaign 36, Daily, Weekly, Field Atlas, Settings), procedural art/audio, rules + UI tests, icon, 3-tier screenshots, store frames, GitHub Pages, CI, docs and App Store metadata.
 - **M2 (done)**: **The Winter Survey** — 24 winter sections across 4 passes, sealed spans, frostbound stones, 8 winter cairns, 4 pass plates, 6 winter speakers (Nell Frost, Orin Vale, Mara Sledge, Brother Ansel, Tamsin Reed, The Long-Night Keeper), pass intro scenes and ending `THE WINTER ROAD`; 33-frame captures, updated store frames, Pages, CI and metadata.
-- **M4 (later, not started)**: Xcode 27 / iOS 27 SDK archive, ASC record creation, metadata upload, screenshots into `APP_IPHONE_67` / `APP_IPAD_PRO_3GEN_129`, availability excluding mainland China, review submission — scheduled after the existing App Review queue clears and after Echoes: The Velvet Alibi / Harborlight.
+- **M4 (done)**: **The Surveyor's Tutor** — explainable hints with four reasoning tiers, expanded How to Play wording, rules/UI tests and 36th capture frame.
+- **M5 (later, not started)**: Xcode 27 / iOS 27 SDK archive, ASC record creation, metadata upload, screenshots into `APP_IPHONE_67` / `APP_IPAD_PRO_3GEN_129`, availability excluding mainland China, review submission — scheduled after the existing App Review queue clears and after Echoes: The Velvet Alibi / Harborlight.
 
 ## 9. M2 — The Winter Survey
 
@@ -101,3 +102,14 @@ Campaign scaling: 6×6 → 9×9, 7 → 22 islands, par 8 → 35. Every board in 
 - **Shareable results without network**: `COPY RESULT` on Daily Cairn, Weekly Trail and both endings (`THE ROAD IS OPEN`, `THE WINTER ROAD`) and `COPY SUMMARY` in the Survey Ledger write a compact UTF-8 text summary to the device clipboard via `DisplayServer.clipboard_set` and show a toast. The game never reads the clipboard and never transmits anything.
 - **Title layout**: utility row becomes Field Atlas + Survey Ledger, with Settings + How to Play beneath; a small daily streak line sits under Daily/Weekly.
 - **Verification (M3)**: `test_rules.gd` 16638 checks / 0 failures (date round-trips incl. leap day, streak gaps, rank ladder, combined stars, all share strings); `test_playthrough.gd` 774 checks / 0 failures (ledger fresh + mid + mastery, daily modal streak + copy toast, ending copy, reset clears ledger); capture driver emits 35 frames per tier, adding `34_survey_ledger.png` and `35_ledger_master.png`.
+
+## 11. M4 — The Surveyor's Tutor
+
+- **Explainable hints**: `hint()` now returns `tier` (`overfull`, `blocked`, `forced`, `route`) and a plain-English `text` explanation alongside `edge`, `a`, `b` and `remove`.
+- **Local deduction first**:
+  - `overfull`: a stone carries more bridges than its carved number; clear a span that contradicts the surveyed solution.
+  - `blocked`: a stone still needs more bridges than its open spans can ever carry; clear a wrong span to reopen the crossing.
+  - `forced`: remaining need exceeds what all other open spans can carry, so the ringed span must take one or two bridges (including second rails and only-route cases).
+  - `route`: when no local rule forces a move yet, the hint openly says it is following the completed survey and explains single/double/removal.
+- **UI**: HINT keeps the ringed pair on the board, prefixes the explanation with `Hint:` in the status line and toast, and How to Play now explains the four tutor reasons.
+- **Verification (M4)**: `test_rules.gd` 16780 checks / 0 failures (synthetic overfull/blocked/single/double/second-rail/capacity/route cases, a 60-board hint-following sweep proving convergence, and wrong-bridge recovery on w13/w25/w42); `test_playthrough.gd` 777 checks / 0 failures (tutor text appears in HUD and records a tier); capture driver emits 36 frames per tier, adding `36_hint_tutor.png` (w11 double-bridge forced move).
