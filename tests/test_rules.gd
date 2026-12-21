@@ -27,6 +27,7 @@ func _init() -> void:
 	_test_winter_content()
 	_test_winter_rules()
 	_test_winter_flow()
+	_test_ledger()
 	_test_save_load_reset()
 	print("RULES PASS: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
@@ -652,6 +653,66 @@ func _test_winter_flow() -> void:
 	_check(state.completed_jobs.is_empty() and state.campaign_done_count() == 0, "winter progress isolated from campaign")
 	state.reset_all_progress()
 	_check(state.winter_completed.is_empty() and state.winter_cairns.is_empty() and state.winter_plates.is_empty() and not state.winter_finished, "reset clears winter progress")
+
+
+func _test_ledger() -> void:
+	state.reset_all_progress()
+	state.forced_date = "2026-12-21"
+	# Date round-trip including leap day and year boundary.
+	for key in ["2026-12-21", "2026-12-31", "2027-01-01", "2024-02-29", "2026-03-01"]:
+		_check(GameState._date_key_from_days(state._day_number_for_key(key)) == key, "date round trip " + key)
+	_check(state.ledger_rank()["name"] == "NEW RECRUIT", "fresh rank is new recruit")
+	_check(state.current_daily_streak() == 0 and state.best_daily_streak() == 0, "fresh streaks are zero")
+	# Three consecutive days ending today.
+	state.daily_done = {"2026-12-19": 3, "2026-12-20": 2, "2026-12-21": 3}
+	_check(state.current_daily_streak() == 3, "streak counts today backwards")
+	_check(state.best_daily_streak() == 3, "best streak equals run")
+	_check(state.daily_days_done() == 3, "days marked count")
+	# Yesterday still counts before today's puzzle is done.
+	state.daily_done = {"2026-12-19": 3, "2026-12-20": 3}
+	_check(state.current_daily_streak() == 2, "streak ends yesterday when today not done")
+	# Gap split and historical best.
+	state.daily_done = {"2026-12-01": 3, "2026-12-02": 3, "2026-12-03": 3, "2026-12-04": 3, "2026-12-20": 3, "2026-12-21": 3}
+	_check(state.current_daily_streak() == 2, "current streak breaks at gap")
+	_check(state.best_daily_streak() == 4, "best streak keeps older run")
+	state.daily_done = {}
+	# Perfect counts, stars and rank ladder.
+	for i in range(Data.CAMPAIGN.size()):
+		state.completed_jobs[str(Data.CAMPAIGN[i]["id"])] = true
+		state.stars[str(Data.CAMPAIGN[i]["id"])] = 2 if i == 0 else 3
+	state.campaign_finished = true
+	_check(state.perfect_campaign_count() == 35, "campaign perfect count skips two-star")
+	_check(state.total_stars() == 107, "campaign stars total")
+	_check(state.ledger_rank()["name"] == "FIELD SURVEYOR", "campaign complete rank")
+	state.winter_completed = {}
+	state.winter_stars = {}
+	for i in range(Data.WINTER.size()):
+		state.winter_completed[str(Data.WINTER[i]["id"])] = true
+		state.winter_stars[str(Data.WINTER[i]["id"])] = 3
+	state.winter_finished = true
+	_check(state.perfect_winter_count() == 24, "winter perfect count")
+	_check(state.total_all_stars() == 179 and state.max_all_stars() == 180, "combined star totals")
+	_check(state.ledger_rank()["name"] == "GRAND SURVEYOR", "all sections rank is grand surveyor")
+	state.stars[str(Data.CAMPAIGN[0]["id"])] = 3
+	_check(state.total_all_stars() == 180 and state.perfect_campaign_count() == 36, "all perfect totals")
+	_check(state.ledger_rank()["name"] == "MASTER SURVEYOR", "all perfect rank is master surveyor")
+	# Share strings.
+	var daily_txt: String = state.share_text_daily("2026-12-21", {"stars": 3, "moves": 9, "par": 8})
+	_check(daily_txt.contains("Daily Cairn 2026-12-21") and daily_txt.contains("★★★") and daily_txt.contains("9 moves (par 8)") and daily_txt.contains("streak"), "daily share text content")
+	var weekly_txt: String = state.share_text_weekly(123, {"stars": 2, "moves": 20, "par": 18})
+	_check(weekly_txt.contains("Weekly Trail, Week 123") and weekly_txt.contains("★★☆") and weekly_txt.contains("medallions"), "weekly share text content")
+	var camp_txt: String = state.share_text_campaign()
+	_check(camp_txt.contains("THE ROAD IS OPEN") and camp_txt.contains("36/36 sections") and camp_txt.contains("108/108 stars"), "campaign share text")
+	var win_txt: String = state.share_text_winter()
+	_check(win_txt.contains("THE WINTER ROAD") and win_txt.contains("24/24 winter sections") and win_txt.contains("72/72 stars"), "winter share text")
+	var led_txt: String = state.share_text_ledger()
+	_check(led_txt.contains("Survey Ledger") and led_txt.contains("MASTER SURVEYOR") and led_txt.contains("Stars 180/180"), "ledger share text")
+	_check(state.star_string(0) == "☆☆☆" and state.star_string(2) == "★★☆" and state.star_string(3) == "★★★", "star string formatting")
+	# Reset clears derived ledger stats.
+	state.reset_all_progress()
+	state.forced_date = "2026-12-21"
+	_check(state.ledger_rank()["name"] == "NEW RECRUIT", "reset returns to new recruit")
+	_check(state.current_daily_streak() == 0 and state.best_daily_streak() == 0 and state.total_all_stars() == 0, "reset clears ledger stats")
 
 
 func _test_save_load_reset() -> void:

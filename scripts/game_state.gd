@@ -230,6 +230,187 @@ func weekly_done_this_week() -> bool:
 	return weekly_done.has(str(week_key_for(today_key())))
 
 
+# ── Survey Ledger: streaks, totals, rank, share text (M3) ─────────────
+
+static func _date_key_from_days(days: int) -> String:
+	var z: int = days + 719468
+	var era: int = int(floor(float(z) / 146097.0))
+	var doe: int = z - era * 146097
+	var yoe: int = int(floor(float(doe - int(doe / 1460.0) + int(doe / 36524.0) - int(doe / 146096.0)) / 365.0))
+	var y: int = yoe + era * 400
+	var doy: int = doe - (365 * yoe + int(yoe / 4.0) - int(yoe / 100.0))
+	var mp: int = int(floor(float(5 * doy + 2) / 153.0))
+	var d: int = doy - int(floor(float(153 * mp + 2) / 5.0)) + 1
+	var m: int = mp + 3 if mp < 10 else mp - 9
+	if m <= 2:
+		y += 1
+	return "%04d-%02d-%02d" % [y, m, d]
+
+
+func _day_number_for_key(key: String) -> int:
+	var p: Dictionary = _parse_date(key)
+	return _days_from_civil(int(p["y"]), int(p["m"]), int(p["d"]))
+
+
+func daily_streak_ending(date_str: String) -> int:
+	var cur: int = _day_number_for_key(date_str)
+	var streak: int = 0
+	while streak < 100000:
+		if daily_done.has(_date_key_from_days(cur)):
+			streak += 1
+			cur -= 1
+		else:
+			break
+	return streak
+
+
+func current_daily_streak() -> int:
+	var today: String = today_key()
+	if daily_done.has(today):
+		return daily_streak_ending(today)
+	var yesterday: String = _date_key_from_days(_day_number_for_key(today) - 1)
+	return daily_streak_ending(yesterday)
+
+
+func best_daily_streak() -> int:
+	var days: Array = []
+	for k in daily_done.keys():
+		var key: String = str(k)
+		if key.length() == 10 and key.count("-") == 2:
+			days.append(_day_number_for_key(key))
+	days.sort()
+	var best: int = 0
+	var run: int = 0
+	var prev: int = -99999999
+	for d in days:
+		var day: int = int(d)
+		if day == prev:
+			continue
+		if day == prev + 1:
+			run += 1
+		else:
+			run = 1
+		best = maxi(best, run)
+		prev = day
+	return best
+
+
+func daily_days_done() -> int:
+	var n: int = 0
+	for k in daily_done.keys():
+		var key: String = str(k)
+		if key.length() == 10 and key.count("-") == 2:
+			n += 1
+	return n
+
+
+func weekly_weeks_done() -> int:
+	return weekly_done.size()
+
+
+func perfect_campaign_count() -> int:
+	var n: int = 0
+	for i in range(Data.CAMPAIGN.size()):
+		if int(stars.get(str(Data.CAMPAIGN[i]["id"]), 0)) >= 3:
+			n += 1
+	return n
+
+
+func perfect_winter_count() -> int:
+	var n: int = 0
+	for i in range(Data.WINTER.size()):
+		if int(winter_stars.get(str(Data.WINTER[i]["id"]), 0)) >= 3:
+			n += 1
+	return n
+
+
+func total_all_stars() -> int:
+	return total_stars() + winter_total_stars()
+
+
+func max_all_stars() -> int:
+	return (Data.CAMPAIGN.size() + Data.WINTER.size()) * 3
+
+
+func ledger_rank() -> Dictionary:
+	var all_done: bool = completed_jobs.size() >= Data.CAMPAIGN.size() and winter_completed.size() >= Data.WINTER.size()
+	var all_perfect: bool = all_done and perfect_campaign_count() == Data.CAMPAIGN.size() and perfect_winter_count() == Data.WINTER.size()
+	if all_perfect:
+		return {"name": "MASTER SURVEYOR", "note": "Every road walked, every stone at three stars."}
+	if all_done:
+		return {"name": "GRAND SURVEYOR", "note": "Both the old road and the winter road are open."}
+	if campaign_finished and winter_finished:
+		return {"name": "GRAND SURVEYOR", "note": "Both the old road and the winter road are open."}
+	if winter_finished:
+		return {"name": "WINTER CARTOGRAPHER", "note": "The long night road is open beneath the aurora."}
+	if campaign_finished:
+		return {"name": "FIELD SURVEYOR", "note": "The old survey road is open from Mossgate to Skyroot."}
+	if completed_jobs.size() > 0 or winter_completed.size() > 0:
+		return {"name": "APPRENTICE CARTOGRAPHER", "note": "Every stone you join makes the road clearer."}
+	return {"name": "NEW RECRUIT", "note": "Tap BEGIN THE SURVEY to take up the map."}
+
+
+func star_string(n: int) -> String:
+	var got: int = clampi(n, 0, 3)
+	var out: String = ""
+	for i in range(3):
+		out += "★" if i < got else "☆"
+	return out
+
+
+func share_text_daily(date_key: String, res: Dictionary) -> String:
+	return "Waystone: A Bridge Puzzle — Daily Cairn %s\n%s  ·  %d moves (par %d)  ·  streak %d\n%s" % [
+		date_key,
+		star_string(int(res.get("stars", 1))),
+		int(res.get("moves", 0)),
+		int(res.get("par", 0)),
+		current_daily_streak(),
+		ledger_rank()["name"],
+	]
+
+
+func share_text_weekly(week_key: int, res: Dictionary) -> String:
+	return "Waystone: A Bridge Puzzle — Weekly Trail, Week %d\n%s  ·  %d moves (par %d)  ·  %d/8 medallions\n%s" % [
+		week_key,
+		star_string(int(res.get("stars", 1))),
+		int(res.get("moves", 0)),
+		int(res.get("par", 0)),
+		medallions.size(),
+		ledger_rank()["name"],
+	]
+
+
+func share_text_ledger() -> String:
+	return "Waystone: A Bridge Puzzle — Survey Ledger\n%s\nCampaign %d/36  ·  Winter %d/24  ·  Stars %d/%d\nDaily streak %d (best %d)  ·  Weekly trails %d" % [
+		ledger_rank()["name"],
+		completed_jobs.size(),
+		winter_completed.size(),
+		total_all_stars(),
+		max_all_stars(),
+		current_daily_streak(),
+		best_daily_streak(),
+		weekly_weeks_done(),
+	]
+
+
+func share_text_campaign() -> String:
+	return "Waystone: A Bridge Puzzle — THE ROAD IS OPEN\n36/36 sections  ·  12/12 cairns  ·  6/6 ridge plates  ·  %d/108 stars\nDaily streak %d  ·  %d weekly trails\n%s" % [
+		total_stars(),
+		current_daily_streak(),
+		weekly_weeks_done(),
+		ledger_rank()["name"],
+	]
+
+
+func share_text_winter() -> String:
+	return "Waystone: A Bridge Puzzle — THE WINTER ROAD\n24/24 winter sections  ·  8/8 winter cairns  ·  4/4 pass plates  ·  %d/72 stars\nCampaign %d/36  ·  Daily streak %d\n%s" % [
+		winter_total_stars(),
+		completed_jobs.size(),
+		current_daily_streak(),
+		ledger_rank()["name"],
+	]
+
+
 # ── Campaign queries ──────────────────────────────────────────────────
 
 func total_campaign() -> int:

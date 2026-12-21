@@ -66,7 +66,9 @@ A COMPLETE GAME, PRICED ONCE
 • Winter rules: sealed spans and frostbound stones, plus a second ending, THE WINTER ROAD
 • Daily Cairn and Weekly Trail with 8 collectible medallions
 • A Field Atlas for cairn postcards, ridge plates and medallions
+• Survey Ledger with ranks, daily streaks, perfect-clear counts and a copyable result summary
 • On-device hint solver, undo and reset on every board
+• Daily and Weekly results (plus both endings) can be copied as a clean text summary — no account, no network
 • Every board verified to have exactly one connected, non-crossing solution
 
 PLAY YOUR WAY
@@ -74,7 +76,7 @@ One purchase. No ads. No in-app purchases. No subscriptions. No account. Everyth
 
 English-language interface. iPhone and iPad portrait layouts. One purchase, yours to keep.
 ```
-长度：3127 字符（含空格与换行）。
+长度：3331 字符（含空格与换行）。
 
 ## Keywords（100 字符上限）
 
@@ -96,14 +98,14 @@ bridge puzzle,logic,number,hashiwokakero,offline,premium,relaxing,daily,weekly,n
   6. Daily Cairn result — A fresh Daily Cairn every single day.
   7. Weekly Trail medallion — A weekly trail. Eight collectible medallions.
   8. Winter ending — Two surveys. One winter road.
-- 本地三档原始截图：`shots/`（720×1280，33 张）、`shots_tall/`（1320×2868，33 张）、`shots_wide/`（2064×2752，33 张）。
+- 本地三档原始截图：`shots/`（720×1280，35 张）、`shots_tall/`（1320×2868，35 张）、`shots_wide/`（2064×2752，35 张）。
 
 ## App Review Information（提审时填写）
 
 - **Sign-in required**: No — the game has no account, no login and no network calls.
 - **Demo account**: Not needed.
-- **Notes**: Waystone: A Bridge Puzzle is a fully offline paid logic puzzle (Hashiwokakero / number bridges). The entire game is unlocked from launch: 36 campaign sections across 6 ridges, 24 Winter Survey sections across 4 passes, sealed spans, frostbound stones, 20 cairns, 10 plates, two endings, Daily Cairn (one board per local date from 8 pools) and Weekly Trail (one per Monday–Sunday week from 8 pools, 8 medallions). Every board is verified to have exactly one connected, non-crossing solution; HINT runs on device, UNDO and RESET are always available; there is no timer or fail state. Settings includes Larger Text (115%), High Contrast, Reduce Motion, Sound and a two-step Reset All Progress. No ads, no in-app purchases, no subscriptions, no analytics, no third-party SDKs, and no permissions are requested.
-- **Review attachments (M4)**: simulator walkthrough video showing title → section select/lay bridge/undo/hint/reset → story → cairn → ridge plate → ridge intro → Daily Cairn result → Weekly medallion result → campaign ending → Winter Survey board with sealed span denial and frostbound rule → winter cairn/pass plate/pass intro → THE WINTER ROAD → Settings/Larger Text/Reset, plus iPad and iPhone screenshots.
+- **Notes**: Waystone: A Bridge Puzzle is a fully offline paid logic puzzle (Hashiwokakero / number bridges). The entire game is unlocked from launch: 36 campaign sections across 6 ridges, 24 Winter Survey sections across 4 passes, sealed spans, frostbound stones, 20 cairns, 10 plates, two endings, Daily Cairn (one board per local date from 8 pools) and Weekly Trail (one per Monday–Sunday week from 8 pools, 8 medallions), plus a local Survey Ledger with ranks, daily streaks and text summaries copied only to the device clipboard on request. Every board is verified to have exactly one connected, non-crossing solution; HINT runs on device, UNDO and RESET are always available; there is no timer or fail state. Settings includes Larger Text (115%), High Contrast, Reduce Motion, Sound and a two-step Reset All Progress. No ads, no in-app purchases, no subscriptions, no analytics, no third-party SDKs, and no permissions are requested.
+- **Review attachments (M4)**: simulator walkthrough video showing title → section select/lay bridge/undo/hint/reset → story → cairn → ridge plate → ridge intro → Daily Cairn result (streak + COPY RESULT) → Weekly medallion result → campaign ending → Winter Survey board with sealed span denial and frostbound rule → winter cairn/pass plate/pass intro → THE WINTER ROAD → Survey Ledger rank/streak/perfect-clear summary → Settings/Larger Text/Reset, plus iPad and iPhone screenshots.
 
 ## Privacy questionnaire notes
 
@@ -115,8 +117,8 @@ bridge puzzle,logic,number,hashiwokakero,offline,premium,relaxing,daily,weekly,n
 ## Review-risk checklist
 
 - 4.3 spam/duplicate: Waystone is a number-bridge (Hashiwokakero) logic puzzle — a genre not present elsewhere in this catalogue — with original procedural slate/amber art, new title/screenshots, a new survey-road story/cast and genuinely distinct visibility + connectivity rules.
-- 2.1 performance: full 60-section campaign (36 campaign + 24 winter), Daily and Weekly, Field Atlas and Settings exercised through headless UI playthrough (739 checks) and 33 deterministic captures at phone, tall phone and iPad sizes; rules suite 16609 checks.
-- 5.1.1 privacy: no account, no data collection, no permissions; privacy policy and support pages shipped.
+- 2.1 performance: full 60-section campaign (36 campaign + 24 winter), Daily and Weekly, Field Atlas, Survey Ledger and Settings exercised through headless UI playthrough (774 checks) and 35 deterministic captures at phone, tall phone and iPad sizes; rules suite 16638 checks.
+- 5.1.1 privacy: no account, no data collection, no permissions; optional copy-result writes plain text only to the device clipboard and never reads it; privacy policy and support pages shipped.
 - 3.1.1 IAP: none; paid up-front only.
 - 4.2 minimum functionality: complete 60-section campaign across two surveys, two offline retention modes, 20 cairns, 10 plates, 8 medallions, hint/undo, accessibility settings.
 - Availability excludes China mainland per user rule; all other territories remain on sale.

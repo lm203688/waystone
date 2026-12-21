@@ -80,14 +80,14 @@ def main():
             errors.append(f"{prefix}: expected 8 store frames, found {found}")
     for d in ("shots", "shots_tall", "shots_wide"):
         files = [f for f in os.listdir(os.path.join(ROOT, d)) if f.endswith(".png")]
-        if len(files) != 33:
-            errors.append(f"{d}: expected 33 captures, found {len(files)}")
+        if len(files) != 35:
+            errors.append(f"{d}: expected 35 captures, found {len(files)}")
     icon = os.path.join(ROOT, "assets", "icon.png")
     with Image.open(icon) as im:
         if im.size != (1024, 1024):
             errors.append(f"icon.png: {im.size} != (1024, 1024)")
     idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
-    for needle in ("Waystone: A Bridge Puzzle", "support.html", "privacy.html", "Data Not Collected", "No ads", "Winter Survey", "Frostbound"):
+    for needle in ("Waystone: A Bridge Puzzle", "support.html", "privacy.html", "Data Not Collected", "No ads", "Winter Survey", "Frostbound", "Survey Ledger", "streak"):
         if needle not in idx:
             errors.append(f"index.html: missing text {needle!r}")
     if errors:
@@ -95,7 +95,7 @@ def main():
             print("PAGE ERROR:", e)
         print(f"PAGES FAIL: {len(errors)} errors")
         sys.exit(1)
-    print("PAGES OK: 3 pages, 16 store frames, 99 captures, local refs and anchors valid")
+    print("PAGES OK: 3 pages, 16 store frames, 105 captures, local refs and anchors valid")
 
 
 if __name__ == "__main__":

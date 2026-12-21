@@ -106,6 +106,9 @@ func _run() -> void:
 	check(_find(main, "DailyButton") != null and _find(main, "WeeklyButton") != null, "daily and weekly buttons exist")
 	check(_find(main, "AlbumButton") != null and _find(main, "SettingsButton") != null, "atlas and settings exist")
 	check(_find(main, "HowToPlayButton") != null, "how-to-play button exists")
+	check(_find(main, "LedgerButton") != null and _button_has_text("LedgerButton", "SURVEY LEDGER"), "ledger button exists")
+	var streak_lbl: Label = _find(main, "StreakLabel") as Label
+	check(streak_lbl != null and streak_lbl.text.contains("START TODAY"), "fresh title shows start-today streak")
 	check(_find(main, "HCButton") != null and _find(main, "SoundButton") != null and _find(main, "MotionButton") != null, "title toggles exist")
 	check(main.sfx != null and main.sfx.has_music(), "procedural audio has loop music")
 	var all_sfx: Array = ["click", "select", "move", "deny", "tick", "star", "job", "cairn", "plate", "medallion", "ending"]
@@ -151,6 +154,17 @@ func _run() -> void:
 	_press_button("AlbumCloseButton"); await _frames(1)
 	check(main._modal_kind == "", "atlas closes")
 
+	# Survey Ledger fresh state + copy summary
+	_press_button("LedgerButton"); await _frames(1)
+	check(main._modal_kind == "ledger", "survey ledger opens")
+	check(_find(main, "LedgerCampaign") != null and _find(main, "LedgerWinter") != null and _find(main, "LedgerDaily") != null, "ledger cards render")
+	check(_has_label_containing("NEW RECRUIT"), "ledger fresh rank is NEW RECRUIT")
+	check(_has_label_containing("0 / 180 STARS  ·  0 / 60 SECTIONS"), "ledger total starts at zero")
+	_press_button("CopyResultButton"); await _frames(1)
+	check(main._toast_panel.visible and main._toast_label.text.contains("copied"), "ledger copy shows toast")
+	_press_button("LedgerCloseButton"); await _frames(1)
+	check(main._modal_kind == "", "ledger closes")
+
 	# Settings modal: preferences toggle and persist
 	_press_button("SettingsButton"); await _frames(1)
 	check(main._modal_kind == "settings", "settings opens")
@@ -181,10 +195,16 @@ func _run() -> void:
 	check(main._modal_kind == "mode_result", "daily result modal opens")
 	check(_find(main, "ResultStars") != null, "daily result shows stars")
 	check(_has_label_containing("DAILY CAIRN MARKED"), "daily first completion title")
+	check(_has_label_containing("DAILY STREAK 1  ·  BEST 1"), "daily modal shows streak")
+	check(_find(main, "CopyResultButton") != null, "daily modal offers copy result")
+	_press_button("CopyResultButton"); await _frames(1)
+	check(main._toast_panel.visible and main._toast_label.text.contains("copied"), "daily copy shows toast")
+	check(main._modal_kind == "mode_result", "copy keeps daily modal open")
 	check(main.state.daily_done_today(), "daily marked done")
 	_press_button("ModeResultButton"); await _frames(2)
 	check(main._screen == "title" and main._modal_kind == "", "daily returns to title")
 	check(_button_has_text("DailyButton", "DONE"), "daily button shows DONE")
+	check((_find(main, "StreakLabel") as Label).text.contains("DAILY STREAK 1  ·  BEST 1"), "title shows daily streak after completion")
 	# replay same day
 	_press_button("DailyButton"); await _frames(2)
 	_solve_with_buttons(main.state.puzzle["solution"]); await _frames(1)
@@ -203,6 +223,7 @@ func _run() -> void:
 	check(_find(main, "ResultMedallion") != null, "weekly result shows medallion")
 	check(_has_label_containing("WEEKLY TRAIL CLEARED"), "weekly result title")
 	check(_has_label_containing("NEW MEDALLION"), "weekly first-time medallion line")
+	check(_find(main, "CopyResultButton") != null, "weekly modal offers copy result")
 	check(main.state.medallions.has(str(widx)), "weekly medallion unlocked")
 	_press_button("ModeResultButton"); await _frames(2)
 	check(main._screen == "title", "weekly returns to title")
@@ -279,6 +300,9 @@ func _run() -> void:
 				check(_has_label_containing("THE ROAD IS OPEN"), "ending headline")
 				check(_find(main, "EndingVista") != null and _find(main, "EndingCopy") != null, "ending art and copy")
 				check(_has_label_containing("36 SECTIONS  ·  12/12 CAIRNS  ·  6/6 RIDGE PLATES  ·  108 STARS"), "ending tallies complete run")
+				check(_find(main, "CopyResultButton") != null, "campaign ending offers copy result")
+				_press_button("CopyResultButton"); await _frames(1)
+				check(main._toast_panel.visible and main._toast_label.text.contains("copied") and main._modal_kind == "ending", "ending copy toast keeps modal")
 				_press_button("EndingReturnButton"); await _frames(2)
 				check(main._screen == "title" and main._modal_kind == "", "ending returns to title")
 			else:
@@ -291,6 +315,11 @@ func _run() -> void:
 	check(main.state.campaign_finished, "campaign finished via UI")
 	check(main.state.total_stars() == 108, "108 stars on par run via UI")
 	check(_button_has_text("StartButton", "REVISIT THE SURVEY"), "title start button changes after full clear")
+	_press_button("LedgerButton"); await _frames(1)
+	check(_has_label_containing("FIELD SURVEYOR"), "ledger rank is FIELD SURVEYOR after campaign")
+	check(_has_label_containing("36 / 36 sections  ·  12 / 12 cairns  ·  6 / 6 ridge plates"), "ledger campaign totals")
+	check(_has_label_containing("108 / 108 stars  ·  36 / 36 perfect clears"), "ledger campaign perfect count")
+	_press_button("LedgerCloseButton"); await _frames(1)
 
 	# Field Atlas complete
 	_press_button("AlbumButton"); await _frames(1)
@@ -342,6 +371,7 @@ func _run() -> void:
 				check(_has_label_containing("THE WINTER ROAD"), "winter ending headline")
 				check(_find(main, "EndingVista") != null and _find(main, "EndingCopy") != null, "winter ending art and copy")
 				check(_has_label_containing("24 SECTIONS  ·  8/8 CAIRNS  ·  4/4 PASS PLATES  ·  72 STARS"), "winter ending tallies complete run")
+				check(_find(main, "CopyResultButton") != null, "winter ending offers copy result")
 				_press_button("EndingReturnButton"); await _frames(2)
 				check(main._screen == "title" and main._modal_kind == "", "winter ending returns to title")
 			else:
@@ -355,6 +385,13 @@ func _run() -> void:
 	check(main.state.winter_finished, "winter finished via UI")
 	check(main.state.winter_total_stars() == 72, "72 winter stars on par run via UI")
 	check(_button_has_text("WinterButton", "REVISIT THE WINTER SURVEY"), "winter title button changes after full clear")
+	_press_button("LedgerButton"); await _frames(1)
+	check(_has_label_containing("MASTER SURVEYOR"), "ledger rank is MASTER SURVEYOR after perfect runs")
+	check(_has_label_containing("24 / 24 sections  ·  8 / 8 winter cairns  ·  4 / 4 pass plates"), "ledger winter totals")
+	check(_has_label_containing("180 / 180 STARS  ·  60 / 60 SECTIONS"), "ledger combined totals")
+	check(_has_label_containing("Daily streak 1  ·  best 1  ·  1 days marked"), "ledger daily stats")
+	check(_has_label_containing("Weekly trails 1  ·  1 / 8 medallions"), "ledger weekly stats")
+	_press_button("LedgerCloseButton"); await _frames(1)
 	# Field Atlas includes complete winter collection
 	_press_button("AlbumButton"); await _frames(1)
 	check(_has_label_containing("WINTER SURVEY  ·  24 / 24 SECTIONS  ·  8 / 8 CAIRNS  ·  4 / 4 PASS PLATES  ·  72 STARS"), "atlas shows full winter collection")
@@ -391,6 +428,7 @@ func _run() -> void:
 	check(main.state.larger_text, "reset keeps larger text preference")
 	check(_button_has_text("StartButton", "BEGIN THE SURVEY"), "start button resets after progress wipe")
 	check(_button_has_text("WinterButton", "THE WINTER SURVEY"), "winter button resets after progress wipe")
+	check((_find(main, "StreakLabel") as Label).text.contains("START TODAY"), "reset clears daily streak on title")
 
 	print("PLAYTHROUGH PASS: %d checks, %d failures" % [checks, failures])
 	main.queue_free()

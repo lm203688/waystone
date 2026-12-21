@@ -388,6 +388,15 @@ func _show_title() -> void:
 	weekly_btn.pressed.connect(_on_weekly_pressed)
 	mode_row.add_child(weekly_btn)
 
+	var streak_now: int = state.current_daily_streak()
+	var streak_best: int = state.best_daily_streak()
+	var streak_text: String = "DAILY STREAK  ·  START TODAY"
+	if streak_now > 0 or streak_best > 0:
+		streak_text = "DAILY STREAK %d  ·  BEST %d" % [streak_now, streak_best]
+	var streak_lbl := _make_label(streak_text, 9.5, "semibold", Palette.highlight(_hc()) if streak_now > 0 else _light_muted())
+	streak_lbl.name = "StreakLabel"
+	vb.add_child(streak_lbl)
+
 	var util_row := HBoxContainer.new()
 	util_row.name = "UtilRow"
 	util_row.add_theme_constant_override("separation", _gap(6))
@@ -396,14 +405,23 @@ func _show_title() -> void:
 	album_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	album_btn.pressed.connect(_on_album_pressed)
 	util_row.add_child(album_btn)
+	var ledger_btn := _make_button("SURVEY LEDGER", "secondary", "LedgerButton")
+	ledger_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ledger_btn.pressed.connect(_on_ledger_pressed)
+	util_row.add_child(ledger_btn)
+
+	var util_row2 := HBoxContainer.new()
+	util_row2.name = "UtilRow2"
+	util_row2.add_theme_constant_override("separation", _gap(6))
+	vb.add_child(util_row2)
 	var settings_btn := _make_button("SETTINGS", "secondary", "SettingsButton")
 	settings_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	settings_btn.pressed.connect(_on_settings_pressed)
-	util_row.add_child(settings_btn)
-
+	util_row2.add_child(settings_btn)
 	var how_btn := _make_button("HOW TO PLAY", "secondary", "HowToPlayButton")
+	how_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	how_btn.pressed.connect(_on_howto_pressed)
-	vb.add_child(how_btn)
+	util_row2.add_child(how_btn)
 
 	var toggle_row := HBoxContainer.new()
 	toggle_row.name = "ToggleRow"
@@ -461,6 +479,11 @@ func _on_howto_pressed() -> void:
 func _on_album_pressed() -> void:
 	_play_sfx("click")
 	_open_album_modal()
+
+
+func _on_ledger_pressed() -> void:
+	_play_sfx("click")
+	_open_ledger_modal()
 
 
 func _on_settings_pressed() -> void:
@@ -984,6 +1007,9 @@ func _open_ending_modal() -> void:
 		vb.add_child(_make_label(str(ln), 11, "italic", Palette.muted(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
 	var tally: String = "24 SECTIONS  ·  %d/8 CAIRNS  ·  %d/4 PASS PLATES  ·  %d STARS" % [state.winter_cairns.size(), state.winter_plates.size(), state.winter_total_stars()] if _is_winter() else "36 SECTIONS  ·  %d/12 CAIRNS  ·  %d/6 RIDGE PLATES  ·  %d STARS" % [state.cairns.size(), state.plates.size(), state.total_stars()]
 	vb.add_child(_make_label(tally, 10, "semibold", Palette.accent(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
+	var copy_btn := _make_button("COPY RESULT", "secondary", "CopyResultButton")
+	copy_btn.pressed.connect(_on_copy_result_pressed)
+	vb.add_child(copy_btn)
 	var btn := _make_button("RETURN TO TITLE", "primary_small", "EndingReturnButton")
 	btn.pressed.connect(_on_ending_return_pressed)
 	vb.add_child(btn)
@@ -1082,6 +1108,8 @@ func _open_mode_result_modal() -> void:
 			vb.add_child(_make_label("Today's cairn is marked in your Field Atlas.", 12, "regular", Palette.text(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
 		else:
 			vb.add_child(_make_label("Already marked today — practice crossing.", 11, "italic", Palette.muted(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
+		var streak_line: String = "DAILY STREAK %d  ·  BEST %d" % [state.current_daily_streak(), state.best_daily_streak()]
+		vb.add_child(_make_label(streak_line, 11, "bold", Palette.highlight(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
 	else:
 		var pool_i: int = int(state.puzzle_index)
 		var mv := MedallionView.new()
@@ -1094,10 +1122,89 @@ func _open_mode_result_modal() -> void:
 		vb.add_child(_make_label(("NEW MEDALLION  ·  %s" if first else "MEDALLION  ·  %s") % mname.to_upper(), 11, "bold", Palette.highlight(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
 		if not first:
 			vb.add_child(_make_label("Already earned this week — practice crossing.", 11, "italic", Palette.muted(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
+	var copy_btn := _make_button("COPY RESULT", "secondary", "CopyResultButton")
+	copy_btn.pressed.connect(_on_copy_result_pressed)
+	vb.add_child(copy_btn)
 	var btn := _make_button("BACK TO TITLE", "primary_small", "ModeResultButton")
 	btn.pressed.connect(_on_mode_result_continue_pressed)
 	vb.add_child(btn)
 	_finish_modal(ctx)
+
+
+# ── SURVEY LEDGER (M3) ────────────────────────────────────────────────────
+
+func _ledger_card(vb: VBoxContainer, title: String, lines: Array) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _sb(Palette.panel_alt(_hc()), Palette.line(_hc()), 10, 1, 10, 7))
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_child(card)
+	var cvb := VBoxContainer.new()
+	cvb.add_theme_constant_override("separation", _gap(2))
+	card.add_child(cvb)
+	cvb.add_child(_make_label(title, 9.5, "bold", Palette.highlight(_hc()) if not _hc() else Palette.HC_CYAN, HORIZONTAL_ALIGNMENT_LEFT))
+	for ln in lines:
+		cvb.add_child(_make_label(str(ln), 11, "regular", Palette.text(_hc()), HORIZONTAL_ALIGNMENT_LEFT, true))
+	return card
+
+
+func _open_ledger_modal() -> void:
+	var ctx: Dictionary = _start_modal("ledger", true, 405.0)
+	var vb: VBoxContainer = ctx["vb"]
+	var rank: Dictionary = state.ledger_rank()
+	_add_kicker(vb, "SURVEY LEDGER")
+	_add_title(vb, str(rank["name"]), 21)
+	var note := _make_label(str(rank["note"]), 11, "italic", Palette.muted(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true)
+	note.name = "LedgerNote"
+	vb.add_child(note)
+	var rank_lbl := _make_label("RANK  ·  %s" % str(rank["name"]), 10, "bold", Palette.accent(_hc()))
+	rank_lbl.name = "LedgerRank"
+	vb.add_child(rank_lbl)
+
+	var c_card := _ledger_card(vb, "THE OLD SURVEY ROAD", [
+		"%d / 36 sections  ·  %d / 12 cairns  ·  %d / 6 ridge plates" % [state.completed_jobs.size(), state.cairns.size(), state.plates.size()],
+		"%d / 108 stars  ·  %d / 36 perfect clears" % [state.total_stars(), state.perfect_campaign_count()],
+	])
+	c_card.name = "LedgerCampaign"
+	var w_card := _ledger_card(vb, "THE WINTER SURVEY", [
+		"%d / 24 sections  ·  %d / 8 winter cairns  ·  %d / 4 pass plates" % [state.winter_completed.size(), state.winter_cairns.size(), state.winter_plates.size()],
+		"%d / 72 stars  ·  %d / 24 perfect clears" % [state.winter_total_stars(), state.perfect_winter_count()],
+	])
+	w_card.name = "LedgerWinter"
+	var d_card := _ledger_card(vb, "DAILY CAIRN & WEEKLY TRAIL", [
+		"Daily streak %d  ·  best %d  ·  %d days marked" % [state.current_daily_streak(), state.best_daily_streak(), state.daily_days_done()],
+		"Weekly trails %d  ·  %d / 8 medallions" % [state.weekly_weeks_done(), state.medallions.size()],
+	])
+	d_card.name = "LedgerDaily"
+	var total_lbl := _make_label("ALL ROADS  ·  %d / %d STARS  ·  %d / 60 SECTIONS" % [state.total_all_stars(), state.max_all_stars(), state.completed_jobs.size() + state.winter_completed.size()], 10, "semibold", Palette.text(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true)
+	total_lbl.name = "LedgerTotal"
+	vb.add_child(total_lbl)
+
+	var copy_btn := _make_button("COPY SUMMARY", "secondary", "CopyResultButton")
+	copy_btn.pressed.connect(_on_copy_result_pressed)
+	vb.add_child(copy_btn)
+	var close_btn := _make_button("CLOSE LEDGER", "primary_small", "LedgerCloseButton")
+	close_btn.pressed.connect(_on_modal_close_pressed)
+	vb.add_child(close_btn)
+	_finish_modal(ctx)
+
+
+func _share_text_for_current() -> String:
+	if _modal_kind == "ledger":
+		return state.share_text_ledger()
+	if _mode == "daily":
+		return state.share_text_daily(_today(), _pending_res)
+	if _mode == "weekly":
+		return state.share_text_weekly(state.week_key_for(_today()), _pending_res)
+	if _mode == "winter":
+		return state.share_text_winter()
+	return state.share_text_campaign()
+
+
+func _on_copy_result_pressed() -> void:
+	_play_sfx("click")
+	var text: String = _share_text_for_current()
+	DisplayServer.clipboard_set(text)
+	_toast("Result copied to clipboard.")
 
 
 func _on_mode_result_continue_pressed() -> void:
@@ -1107,7 +1214,7 @@ func _on_mode_result_continue_pressed() -> void:
 
 # ── MODAL SCAFFOLD ────────────────────────────────────────────────────────
 
-func _start_modal(kind: String, scrollable: bool = false) -> Dictionary:
+func _start_modal(kind: String, scrollable: bool = false, scroll_min_h: float = 0.0) -> Dictionary:
 	_modal_kind = kind
 	for c in _modal_root.get_children():
 		_modal_root.remove_child(c)
@@ -1142,7 +1249,7 @@ func _start_modal(kind: String, scrollable: bool = false) -> Dictionary:
 		scroll.name = "ModalScroll"
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-		scroll.custom_minimum_size = Vector2(inner_w, maxf(280.0, _view_size().y - 48.0))
+		scroll.custom_minimum_size = Vector2(inner_w, scroll_min_h if scroll_min_h > 0.0 else maxf(280.0, _view_size().y - 48.0))
 		panel.add_child(scroll)
 		scroll.add_child(vb)
 	else:

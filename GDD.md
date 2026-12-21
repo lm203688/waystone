@@ -62,7 +62,7 @@ Campaign scaling: 6×6 → 9×9, 7 → 22 islands, par 8 → 35. Every board in 
 
 ## 6. UX flows
 
-- **Title**: logo art, BEGIN/CONTINUE/REVISIT THE SURVEY, Daily Cairn, Weekly Trail, Field Atlas, Settings, How to Play, quick toggles HC / Sound / Motion.
+- **Title**: logo art, BEGIN/CONTINUE/REVISIT THE SURVEY, Winter Survey, Daily Cairn + daily streak line, Weekly Trail, Field Atlas, Survey Ledger, Settings, How to Play, quick toggles HC / Sound / Motion.
 - **Game HUD**: MENU, ridge/section counter (or mode name), moves + par, speaker card with title/intro, board panel, status/hint line, UNDO / HINT / RESET.
 - **Section clear**: story modal with stars, moves/par/hints and story text → cairn modal if earned → plate modal if earned → next ridge intro or ending.
 - **Field Atlas**: scrollable collection of 12 campaign cairn postcards, 8 winter cairn postcards, 6 ridge plates, 4 pass plates and 8 weekly medallions with locked silhouettes.
@@ -92,3 +92,12 @@ Campaign scaling: 6×6 → 9×9, 7 → 22 islands, par 8 → 35. Every board in 
 - **Title and atlas**: the title screen adds THE WINTER SURVEY / CONTINUE / REVISIT THE WINTER SURVEY button beneath the campaign button; footer reads `60 SECTIONS · 20 CAIRNS · 10 RIDGES · 8 MEDALLIONS`. Field Atlas gains winter stats, 8 winter cairn postcards and 4 pass plates.
 - **Generation and verification**: offline Python generator (`/tmp/waygen2/gen.py`) samples island layouts, builds a connected non-crossing solution by Kruskal, adds extra and double bridges, chooses frost islands and fixed spans, then a constraint-propagating backtracking solver confirms a unique connected solution with at least three branch nodes. GDScript rule tests verify all 24 winter boards and rules; UI playthrough clears all 24 winter sections with real buttons.
 - **Test baseline (M2)**: `test_rules.gd` 16609 checks / 0 failures; `test_playthrough.gd` 739 checks / 0 failures; `capture_shots.gd` outputs 33 frames per tier (720×1280, 1320×2868, 2064×2752); `tools/check_pages.py` passes.
+
+## 10. M3 — The Surveyor's Ledger
+
+- **Survey Ledger**: new title-screen modal summarising rank, campaign totals (sections, cairns, ridge plates, stars, perfect clears), winter totals (sections, winter cairns, pass plates, stars, perfect clears), daily streak / best streak / days marked, weekly trails and medallions, plus a combined `ALL ROADS` stars and sections line.
+- **Rank ladder**: `NEW RECRUIT` → `APPRENTICE CARTOGRAPHER` (some progress) → `FIELD SURVEYOR` (campaign complete) → `WINTER CARTOGRAPHER` (winter complete) → `GRAND SURVEYOR` (both complete) → `MASTER SURVEYOR` (all 60 sections at three stars, 180/180).
+- **Daily streaks**: derived locally from `daily_done` date keys using civil-date arithmetic. A run still counts if yesterday was marked before today's cairn is solved; best streak scans all historical runs. No schema change (`SAVE_VERSION = 2`).
+- **Shareable results without network**: `COPY RESULT` on Daily Cairn, Weekly Trail and both endings (`THE ROAD IS OPEN`, `THE WINTER ROAD`) and `COPY SUMMARY` in the Survey Ledger write a compact UTF-8 text summary to the device clipboard via `DisplayServer.clipboard_set` and show a toast. The game never reads the clipboard and never transmits anything.
+- **Title layout**: utility row becomes Field Atlas + Survey Ledger, with Settings + How to Play beneath; a small daily streak line sits under Daily/Weekly.
+- **Verification (M3)**: `test_rules.gd` 16638 checks / 0 failures (date round-trips incl. leap day, streak gaps, rank ladder, combined stars, all share strings); `test_playthrough.gd` 774 checks / 0 failures (ledger fresh + mid + mastery, daily modal streak + copy toast, ending copy, reset clears ledger); capture driver emits 35 frames per tier, adding `34_survey_ledger.png` and `35_ledger_master.png`.

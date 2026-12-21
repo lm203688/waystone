@@ -32,22 +32,22 @@ jobs:
       - name: Import assets
         run: ./Godot_v4.8-stable_linux.x86_64 --headless --path . --import
 
-      - name: Rules tests (bridge rules, 60 sections, winter rules, daily/weekly, save)
+      - name: Rules tests (bridge rules, 60 sections, winter rules, ledger/streaks, daily/weekly, save)
         run: ./Godot_v4.8-stable_linux.x86_64 --headless --path . -s res://tests/test_rules.gd
 
-      - name: UI playthrough (60 sections incl. Winter Survey, Daily, Weekly, Settings)
+      - name: UI playthrough (60 sections, Winter Survey, Survey Ledger, Daily, Weekly, Settings)
         run: ./Godot_v4.8-stable_linux.x86_64 --headless --fixed-fps 60 --path . -s res://tests/test_playthrough.gd
 
-      - name: Capture phone screenshots (33 frames, 720x1280)
+      - name: Capture phone screenshots (35 frames, 720x1280)
         run: |
           mkdir -p shots-ci
           WAYSTONE_SHOT_DIR="$PWD/shots-ci" xvfb-run -a -s "-screen 0 1600x1600x24" \
             ./Godot_v4.8-stable_linux.x86_64 --path . --resolution 720x1280 \
             --rendering-driver opengl3 --audio-driver Dummy \
             -s res://scripts/capture_shots.gd
-          test "$(ls shots-ci/*.png | wc -l)" -eq 33
+          test "$(ls shots-ci/*.png | wc -l)" -eq 35
 
-      - name: Capture tall phone screenshots (33 frames, 1320x2868)
+      - name: Capture tall phone screenshots (35 frames, 1320x2868)
         run: |
           mkdir -p shots-tall-ci
           WAYSTONE_SHOT_DIR="$PWD/shots-tall-ci" \
@@ -55,9 +55,9 @@ jobs:
             ./Godot_v4.8-stable_linux.x86_64 --path . --resolution 1320x2868 \
             --rendering-driver opengl3 --audio-driver Dummy \
             -s res://scripts/capture_shots.gd
-          test "$(ls shots-tall-ci/*.png | wc -l)" -eq 33
+          test "$(ls shots-tall-ci/*.png | wc -l)" -eq 35
 
-      - name: Capture iPad portrait screenshots (33 frames, 2064x2752)
+      - name: Capture iPad portrait screenshots (35 frames, 2064x2752)
         run: |
           mkdir -p shots-ipad-ci
           WAYSTONE_SHOT_DIR="$PWD/shots-ipad-ci" \
@@ -65,7 +65,7 @@ jobs:
             ./Godot_v4.8-stable_linux.x86_64 --path . --resolution 2064x2752 \
             --rendering-driver opengl3 --audio-driver Dummy \
             -s res://scripts/capture_shots.gd
-          test "$(ls shots-ipad-ci/*.png | wc -l)" -eq 33
+          test "$(ls shots-ipad-ci/*.png | wc -l)" -eq 35
 
       - name: Verify capture dimensions
         run: |
@@ -74,7 +74,7 @@ jobs:
           import glob
           for folder, dims in (("shots-ci", (720, 1280)), ("shots-tall-ci", (1320, 2868)), ("shots-ipad-ci", (2064, 2752))):
               files = sorted(glob.glob(folder + "/*.png"))
-              assert len(files) == 33, (folder, len(files))
+              assert len(files) == 35, (folder, len(files))
               for f in files:
                   with Image.open(f) as im:
                       assert im.size == dims, (f, im.size, dims)

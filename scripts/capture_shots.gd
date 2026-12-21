@@ -385,6 +385,76 @@ func _run() -> void:
 	# 33 Both surveys complete on title
 	await _shot("33_title_both_complete.png")
 
+	# ── Survey Ledger & shareable results (M3) ──────────────────────────
+	s = main.state
+	# 34 Ledger at a mid-survey snapshot with a live daily streak
+	s.completed_jobs = {}
+	s.stars = {}
+	for i3 in range(18):
+		var cj: Dictionary = Data.CAMPAIGN[i3]
+		s.completed_jobs[str(cj["id"])] = true
+		s.stars[str(cj["id"])] = 2 if i3 in [4, 11, 15, 17] else 3
+	s.cairns = {}
+	for ci3 in range(6):
+		s.cairns[str(Data.CAIRNS[ci3]["id"])] = true
+	s.plates = {"1": true, "2": true, "3": true}
+	s.campaign_finished = false
+	s.winter_completed = {}
+	s.winter_stars = {}
+	for wi3 in range(9):
+		var wj: Dictionary = Data.WINTER[wi3]
+		s.winter_completed[str(wj["id"])] = true
+		s.winter_stars[str(wj["id"])] = 2 if wi3 in [2, 8] else 3
+	s.winter_cairns = {"wc1": true, "wc2": true, "wc3": true}
+	s.winter_plates = {"1": true}
+	s.winter_finished = false
+	s.daily_done = {"2026-12-18": 3, "2026-12-19": 2, "2026-12-20": 3, "2026-12-21": 3}
+	s.weekly_done = {"2910": 1, "2911": 2}
+	s.medallions = {"1": true, "2": true}
+	s.save_game()
+	main._show_title(); await _frames(2)
+	_press("LedgerButton"); await _frames(2)
+	await _shot("34_survey_ledger.png")
+	_press("LedgerCloseButton"); await _frames(1)
+
+	# 35 Ledger at full mastery with a 12-day best streak
+	s.completed_jobs = {}
+	s.stars = {}
+	for i4 in range(Data.CAMPAIGN.size()):
+		var cj2: Dictionary = Data.CAMPAIGN[i4]
+		s.completed_jobs[str(cj2["id"])] = true
+		s.stars[str(cj2["id"])] = 3
+	s.cairns = {}
+	for ci4 in range(Data.CAIRNS.size()):
+		s.cairns[str(Data.CAIRNS[ci4]["id"])] = true
+	s.plates = {"1": true, "2": true, "3": true, "4": true, "5": true, "6": true}
+	s.campaign_finished = true
+	s.winter_completed = {}
+	s.winter_stars = {}
+	for wi4 in range(Data.WINTER.size()):
+		var wj2: Dictionary = Data.WINTER[wi4]
+		s.winter_completed[str(wj2["id"])] = true
+		s.winter_stars[str(wj2["id"])] = 3
+	s.winter_cairns = {}
+	for wci4 in range(Data.WINTER_CAIRNS.size()):
+		s.winter_cairns[str(Data.WINTER_CAIRNS[wci4]["id"])] = true
+	s.winter_plates = {"1": true, "2": true, "3": true, "4": true}
+	s.winter_finished = true
+	s.daily_done = {}
+	for d4 in range(7):
+		var dk: String = "2026-12-%02d" % (15 + d4)
+		s.daily_done[dk] = 3
+	for d5 in range(12):
+		var oldk: String = "2026-11-%02d" % (1 + d5)
+		s.daily_done[oldk] = 3
+	s.weekly_done = {"2908": 1, "2909": 2, "2910": 3, "2911": 4, "2912": 5}
+	s.medallions = {"0": true, "1": true, "2": true, "3": true, "4": true}
+	s.save_game()
+	main._show_title(); await _frames(2)
+	_press("LedgerButton"); await _frames(2)
+	await _shot("35_ledger_master.png")
+	_press("LedgerCloseButton"); await _frames(1)
+
 	if FileAccess.file_exists(save_path):
 		DirAccess.remove_absolute(save_path)
 	main.queue_free()
