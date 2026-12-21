@@ -24,6 +24,9 @@ func _init() -> void:
 	_test_campaign_flow()
 	_test_daily()
 	_test_weekly()
+	_test_winter_content()
+	_test_winter_rules()
+	_test_winter_flow()
 	_test_save_load_reset()
 	print("RULES PASS: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
@@ -168,6 +171,22 @@ func _check_puzzle(p: Dictionary, label: String) -> void:
 				seen[nb] = true
 				q.append(nb)
 	_check(seen.size() == n, "%s solution one connected network" % label)
+	if p.has("fixed"):
+		var solmap: Dictionary = {}
+		for s2 in p["solution"]:
+			solmap["%d:%d" % [mini(int(s2[0]), int(s2[1])), maxi(int(s2[0]), int(s2[1]))]] = int(s2[2])
+		var fixed_seen: Dictionary = {}
+		for fx in p["fixed"]:
+			var fk: String = "%d:%d" % [mini(int(fx[0]), int(fx[1])), maxi(int(fx[0]), int(fx[1]))]
+			_check(not fixed_seen.has(fk), "%s fixed edge unique" % label)
+			fixed_seen[fk] = true
+			_check(solmap.has(fk) and int(solmap[fk]) == int(fx[2]), "%s fixed edge belongs to solution" % label)
+		var frost_set: Dictionary = {}
+		for fi in p.get("frost", []):
+			frost_set[int(fi)] = true
+		for s3 in p["solution"]:
+			if int(s3[2]) == 2:
+				_check(not frost_set.has(int(s3[0])) and not frost_set.has(int(s3[1])), "%s frost stones carry no double bridge" % label)
 
 
 func _test_board_construction() -> void:
@@ -317,6 +336,8 @@ func _solve_current(st: GameState) -> Dictionary:
 	var last: Dictionary = {}
 	for e in range(st.edges.size()):
 		var need: int = int(st.solution_counts[e])
+		if e < st.locked_edges.size() and bool(st.locked_edges[e]):
+			continue
 		for k in range(need):
 			var a: int = int(st.edges[e][0])
 			var b: int = int(st.edges[e][1])
@@ -485,6 +506,152 @@ func _test_weekly() -> void:
 		state._setup_board()
 		var l3: Dictionary = _solve_current(state)
 		_check(bool(l3.get("solved", false)), "weekly pool %d solvable" % i)
+
+
+func _test_winter_content() -> void:
+	_check(Data.WINTER_RIDGES.size() == 4, "4 winter passes")
+	_check(Data.WINTER_CAIRNS.size() == 8, "8 winter cairns")
+	_check(Data.WINTER.size() == 24, "24 winter sections")
+	var titles: Dictionary = {}
+	var speakers: Dictionary = {}
+	var cairn_seen: Dictionary = {}
+	for i in range(Data.WINTER.size()):
+		var p: Dictionary = Data.WINTER[i]
+		_check(str(p["id"]) == "win%d%d" % [i / 6 + 1, i % 6 + 1], "winter id sequential %d" % i)
+		_check(int(p["ridge"]) == i / 6 + 1, "winter pass mapping %d" % i)
+		_check(int(p["slot"]) == i % 6 + 1, "winter slot mapping %d" % i)
+		_check(not titles.has(str(p["title"]).to_lower()), "winter title unique %d" % i)
+		titles[str(p["title"]).to_lower()] = true
+		_check(Data.ROLE_BY_NAME.has(str(p["speaker"])), "known winter speaker %d" % i)
+		_check(str(p["role"]) == str(Data.ROLE_BY_NAME.get(str(p["speaker"]), "")), "winter role matches speaker %d" % i)
+		speakers[str(p["speaker"])] = true
+		_check(str(p["intro"]).length() > 20 and str(p["story"]).length() > 20, "winter copy complete %d" % i)
+		var has_cairn: bool = int(p["slot"]) == 3 or int(p["slot"]) == 6
+		_check((int(p["cairn"]) >= 0) == has_cairn, "winter cairn on slots 3/6 %d" % i)
+		if has_cairn:
+			var ci: int = int(p["cairn"])
+			_check(ci >= 0 and ci < 8, "winter cairn index valid %d" % i)
+			_check(int(Data.WINTER_CAIRNS[ci]["ridge"]) == int(p["ridge"]), "winter cairn belongs to pass %d" % i)
+			cairn_seen[ci] = true
+		_check(p.has("fixed") and p.has("frost"), "winter mechanics fields present %d" % i)
+		_check(int(p["par"]) > 0, "winter par %d" % i)
+	_check(titles.size() == 24, "winter titles all unique")
+	_check(speakers.size() >= 5, "winter has a distinct ensemble")
+	_check(cairn_seen.size() == 8, "all winter cairns assigned")
+	for r in Data.WINTER_RIDGES:
+		_check(str(r["name"]) != "" and str(r["plate"]) != "" and str(r["blurb"]) != "", "winter pass copy complete")
+	for c in Data.WINTER_CAIRNS:
+		_check(str(c["name"]) != "" and str(c["text"]).length() > 20, "winter cairn copy complete")
+
+
+func _test_winter_rules() -> void:
+	# Every winter board solves from its solution, honours sealed spans, and reaches par.
+	var found_fixed: bool = false
+	var found_frost: bool = false
+	var found_frost_denial: bool = false
+	for i in range(Data.WINTER.size()):
+		var p: Dictionary = Data.WINTER[i]
+		_check_puzzle(p, "winter %s" % str(p["id"]))
+		_check(state.start_winter_id(str(p["id"])), "winter start %s" % str(p["id"]))
+		_check(state.mode == "winter", "winter mode set")
+		var fixed_sum: int = 0
+		for fx in p["fixed"]:
+			var fe: int = state.edge_index(int(fx[0]), int(fx[1]))
+			_check(fe >= 0, "winter fixed edge exists %s" % str(p["id"]))
+			if fe >= 0:
+				_check(bool(state.locked_edges[fe]), "winter fixed edge locked")
+				_check(int(state.counts[fe]) == int(fx[2]), "winter fixed edge prebuilt")
+				_check(int(state.solution_counts[fe]) == int(fx[2]), "winter fixed edge matches solution")
+				fixed_sum += int(fx[2])
+				found_fixed = true
+		for fi in p["frost"]:
+			_check(state.frost_islands.has(int(fi)), "winter frost island flagged %s" % str(p["id"]))
+		# sealed span rejects edits and reset restores it
+		if not p["fixed"].is_empty() and not found_frost_denial:
+			var fx0: Array = p["fixed"][0]
+			var fa: int = int(fx0[0]); var fb: int = int(fx0[1])
+			state.tap_stone(fa)
+			var fr: Dictionary = state.tap_stone(fb)
+			_check(bool(fr.get("denied", false)), "sealed span edit denied")
+			_check(str(fr.get("message", "")).contains("sealed"), "sealed denial message")
+			state.reset_board()
+			var fe2: int = state.edge_index(fa, fb)
+			_check(int(state.counts[fe2]) == int(fx0[2]), "reset keeps sealed span")
+		# frost denial: add one bridge to a frost island whose number is >=2
+		if not found_frost_denial:
+			for fi2 in p["frost"]:
+				var isl_i: int = int(fi2)
+				if int(state.islands[isl_i]["n"]) < 2:
+					continue
+				for e in range(state.edges.size()):
+					if bool(state.locked_edges[e]):
+						continue
+					var a: int = int(state.edges[e][0]); var b: int = int(state.edges[e][1])
+					if (a == isl_i or b == isl_i) and int(state.solution_counts[e]) == 1 and int(state.counts[e]) == 0:
+						state.tap_stone(a)
+						var r_ok: Dictionary = state.tap_stone(b)
+						if bool(r_ok.get("changed", false)):
+							state.tap_stone(a)
+							var r_bad: Dictionary = state.tap_stone(b)
+							_check(bool(r_bad.get("denied", false)), "frost second bridge denied")
+							_check(str(r_bad.get("message", "")).contains("Frostbound"), "frost denial message")
+							found_frost = true
+							found_frost_denial = true
+						break
+				if found_frost_denial:
+					break
+		state.reset_board()
+		var last: Dictionary = _solve_current(state)
+		_check(bool(last.get("solved", false)), "winter %s solved via taps" % str(p["id"]))
+		_check(state.moves == int(p["par"]) - fixed_sum, "winter %s moves equals free bridges" % str(p["id"]))
+		_check(state.is_complete(), "winter %s complete rules" % str(p["id"]))
+	_check(found_fixed, "winter fixed span tested")
+	_check(found_frost, "winter frost single-bridge rule tested")
+
+
+func _test_winter_flow() -> void:
+	state.reset_all_progress()
+	state.forced_date = "2026-12-21"
+	_check(state.winter_done_count() == 0, "winter fresh progress")
+	_check(state.winter_total_stars() == 0 and state.winter_max_stars() == 72, "winter star totals fresh")
+	_check(state.is_winter_unlocked(0) and not state.is_winter_unlocked(1), "winter unlock initial")
+	for i in range(Data.WINTER.size()):
+		var p: Dictionary = Data.WINTER[i]
+		_check(state.start_winter_id(str(p["id"])), "winter flow start %s" % str(p["id"]))
+		var last: Dictionary = _solve_current(state)
+		_check(bool(last.get("solved", false)), "winter flow solve %s" % str(p["id"]))
+		var res: Dictionary = state.last_result
+		_check(bool(res.get("first_time", false)), "winter first time %s" % str(p["id"]))
+		_check(int(res.get("stars", 0)) == 3, "winter three stars %s" % str(p["id"]))
+		if int(p["slot"]) == 3:
+			_check(int(res.get("new_cairn", -1)) == int(p["cairn"]), "winter cairn slot 3 %s" % str(p["id"]))
+			_check(int(res.get("new_plate", -1)) == -1, "winter no plate slot 3 %s" % str(p["id"]))
+		elif int(p["slot"]) == 6:
+			_check(int(res.get("new_cairn", -1)) == int(p["cairn"]), "winter cairn slot 6 %s" % str(p["id"]))
+			_check(int(res.get("new_plate", -1)) == int(p["ridge"]) - 1, "winter plate slot 6 %s" % str(p["id"]))
+		if i < Data.WINTER.size() - 1:
+			_check(not bool(res.get("campaign_finished", false)), "winter not finished early %d" % i)
+	_check(state.winter_completed.size() == 24, "24 winter sections completed")
+	_check(state.winter_cairns.size() == 8, "8 winter cairns unlocked")
+	_check(state.winter_plates.size() == 4, "4 winter plates unlocked")
+	_check(state.winter_finished, "winter finished flag")
+	_check(state.winter_total_stars() == 72, "72 winter stars on par run")
+	_check(state.winter_total_stars() == state.winter_max_stars(), "winter max stars reached")
+	# replay does not duplicate
+	state.start_winter_id("win11")
+	_solve_current(state)
+	_check(not bool(state.last_result.get("first_time", true)), "winter replay not first time")
+	_check(state.winter_completed.size() == 24 and state.winter_cairns.size() == 8 and state.winter_plates.size() == 4, "winter replay no duplicate rewards")
+	# save/load winter fields and reset clears them
+	_check(state.save_game(), "winter save ok")
+	var loaded: GameState = GameState.new()
+	_check(loaded.load_game(), "winter save load ok")
+	_check(loaded.winter_completed.size() == 24 and loaded.winter_cairns.size() == 8 and loaded.winter_plates.size() == 4, "winter progress loaded")
+	_check(loaded.winter_finished and loaded.winter_total_stars() == 72, "winter flags and stars loaded")
+	# winter does not disturb campaign progress counters
+	_check(state.completed_jobs.is_empty() and state.campaign_done_count() == 0, "winter progress isolated from campaign")
+	state.reset_all_progress()
+	_check(state.winter_completed.is_empty() and state.winter_cairns.is_empty() and state.winter_plates.is_empty() and not state.winter_finished, "reset clears winter progress")
 
 
 func _test_save_load_reset() -> void:

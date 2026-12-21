@@ -7,6 +7,7 @@ var scene_index: int = 0
 var kind: String = "cairn"
 var hc: bool = false
 var locked: bool = false
+var winter: bool = false
 
 const SKIES := [
 	["#274565", "#4B7390", "#E7B25C"], ["#223D5A", "#3F647F", "#D7944C"],
@@ -14,12 +15,18 @@ const SKIES := [
 	["#172A47", "#31506F", "#C7D3DD"], ["#121F3A", "#2B4567", "#F2D18A"],
 ]
 
+const WINTER_SKIES := [
+	["#162B45", "#3F6C8D", "#EBD9A8"], ["#13253F", "#315D80", "#BFE6F2"],
+	["#1B3152", "#4B7A99", "#F4D489"], ["#0F1F38", "#28506F", "#7FE3C4"],
+]
 
-func set_scene(idx: int, high_contrast: bool = false, is_locked: bool = false, scene_kind: String = "cairn") -> void:
+
+func set_scene(idx: int, high_contrast: bool = false, is_locked: bool = false, scene_kind: String = "cairn", is_winter: bool = false) -> void:
 	scene_index = idx
 	hc = high_contrast
 	locked = is_locked
 	kind = scene_kind
+	winter = is_winter or scene_kind == "wcairn" or scene_kind == "wplate"
 	queue_redraw()
 
 
@@ -41,9 +48,12 @@ func _draw() -> void:
 		for i in range(3):
 			draw_rect(Rect2(w * 0.18 + float(i) * 4.0, h * 0.84 - float(i) * 8.0, w * 0.2 - float(i) * 8.0, 10.0), Palette.HC_CYAN, false, 1.8)
 		return
+	var is_plate: bool = kind == "plate" or kind == "wplate"
 	var rng := RandomNumberGenerator.new()
-	rng.seed = scene_index * 7919 + (11 if kind == "plate" else 3) + 17
-	var sky: Array = SKIES[posmod(scene_index + (2 if kind == "plate" else 0), SKIES.size())]
+	rng.seed = scene_index * 7919 + (11 if is_plate else 3) + (23 if winter else 17)
+	var sky: Array = SKIES[posmod(scene_index + (2 if is_plate else 0), SKIES.size())]
+	if winter:
+		sky = WINTER_SKIES[posmod(scene_index + (1 if is_plate else 0), WINTER_SKIES.size())]
 	if locked:
 		sky = ["#1A2638", "#24344A", "#687B8B"]
 	# Sky bands
@@ -62,8 +72,23 @@ func _draw() -> void:
 	var moon_col := Color(sky[2]) if not locked else Color("#8A97A3")
 	draw_circle(moon_pos, minf(w, h) * 0.26, Color(moon_col.r, moon_col.g, moon_col.b, 0.10))
 	draw_circle(moon_pos, minf(w, h) * 0.12, moon_col)
+	# Aurora ribbons for Winter Survey scenes
+	if winter and not locked:
+		for k in range(3):
+			var pts_aur := PackedVector2Array()
+			var base_y: float = h * (0.16 + float(k) * 0.07)
+			var col_aur: Color = [Color(0.36, 0.92, 0.72, 0.24), Color(0.45, 0.78, 0.96, 0.18), Color(0.66, 0.54, 0.92, 0.14)][k]
+			for j in range(9):
+				var x: float = w * float(j) / 8.0
+				var yy: float = base_y + sin(float(j) * 0.9 + float(scene_index) * 1.3 + float(k)) * h * 0.035
+				pts_aur.append(Vector2(x, yy))
+			draw_polyline(pts_aur, col_aur, maxf(4.0, h * 0.035), true)
 	# Mountain layers
 	var layer_cols: Array = [Color("#2A4159"), Color("#20354C"), Color("#182A3E")]
+	if winter:
+		layer_cols = [Color("#345973"), Color("#264762"), Color("#1A344C")]
+		if locked:
+			layer_cols = [Color("#26364A"), Color("#1D2B3C"), Color("#162230")]
 	if locked:
 		layer_cols = [Color("#26364A"), Color("#1D2B3C"), Color("#162230")]
 	for layer in range(3):
@@ -82,10 +107,17 @@ func _draw() -> void:
 	# Mist band
 	draw_rect(Rect2(0, h * 0.66, w, h * 0.08), Color(0.85, 0.9, 0.93, 0.13), true)
 	# Feature: cairn vs plate scene
-	if kind == "plate":
+	if is_plate:
 		_draw_plate_feature(w, h, sky, locked, rng)
 	else:
 		_draw_cairn(w, h, locked, rng)
+	# Snow cap / falling snow for Winter Survey
+	if winter and not locked:
+		for k in range(26):
+			var sx: float = rng.randf_range(0.02, 0.98) * w
+			var sy: float = rng.randf_range(0.06, 0.96) * h
+			draw_circle(Vector2(sx, sy), rng.randf_range(0.8, 1.8), Color(0.95, 0.99, 1.0, 0.68))
+		draw_rect(Rect2(0, h * 0.88, w, h * 0.12), Color(0.86, 0.94, 0.98, 0.34), true)
 	# Foreground pines
 	for k in range(3):
 		_draw_pine(Vector2(w * rng.randf_range(0.06, 0.94), h * rng.randf_range(0.86, 0.95)), rng.randf_range(22, 38), Color("#102032") if not locked else Color("#0B131E"))

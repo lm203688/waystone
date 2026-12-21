@@ -33,9 +33,9 @@
 ## Promotional text（170 字符上限）
 
 ```
-Join carved waystones with one or two bridges across 36 logic puzzles. Restore twelve mountain cairns and play a fresh Daily Cairn every day. Paid once, offline, no ads.
+Join carved waystones across 60 logic puzzles. Restore twenty cairns, take on the Winter Survey, and play a fresh Daily Cairn every day. Paid once, offline, no ads.
 ```
-长度：169 字符（含空格）。
+长度：164 字符（含空格）。
 
 ## Description（4000 字符上限）
 
@@ -54,12 +54,16 @@ BUILD THE OLD ROAD
 SIX RIDGES. THIRTY-SIX SECTIONS.
 Follow apprentice cartographer Wren from Mossgate Ridge to Skyroot, across 36 hand-tested sections that grow from 6×6 to 9×9. Meet a stonecutter, an innkeeper, a goatherd, a bell-ringer, a shepherd and The Quiet Keeper at the summit. Every third section restores an illustrated mountain cairn; every sixth clears a ridge and hangs its plate in your Field Atlas. At the top, one road opens: THE ROAD IS OPEN.
 
+THEN THE WINTER SURVEY.
+When the old road is open, Nell Frost brings a second chart: 24 snowbound sections across four frozen passes — Frostgate, Glasswater, Whitebell and Aurora. Two new rules keep every board fresh: sealed spans are blue ice bridges already built and locked in place, and frostbound stones accept single bridges only. Restore eight winter cairns, hang four pass plates, and reach the second ending: THE WINTER ROAD.
+
 A FRESH CAIRN EVERY DAY. A TRAIL EVERY WEEK.
 Daily Cairn gives you one new board each calendar day, chosen from eight pools by your local date. Weekly Trail is a larger Monday-to-Sunday crossing from eight pools; finish it first to earn that week's collectible medallion — eight in total.
 
 A COMPLETE GAME, PRICED ONCE
-• 36 logic sections across 6 ridges, each with a short story from ten recurring speakers
-• 12 mountain cairns and 6 illustrated ridge plates
+• 60 logic sections: 36 across 6 ridges and 24 across 4 Winter Survey passes, each with a short story from sixteen recurring speakers
+• 20 illustrated cairns (12 campaign + 8 winter) and 10 plates (6 ridge + 4 pass)
+• Winter rules: sealed spans and frostbound stones, plus a second ending, THE WINTER ROAD
 • Daily Cairn and Weekly Trail with 8 collectible medallions
 • A Field Atlas for cairn postcards, ridge plates and medallions
 • On-device hint solver, undo and reset on every board
@@ -70,7 +74,7 @@ One purchase. No ads. No in-app purchases. No subscriptions. No account. Everyth
 
 English-language interface. iPhone and iPad portrait layouts. One purchase, yours to keep.
 ```
-长度：2526 字符（含空格与换行）。
+长度：3127 字符（含空格与换行）。
 
 ## Keywords（100 字符上限）
 
@@ -88,18 +92,18 @@ bridge puzzle,logic,number,hashiwokakero,offline,premium,relaxing,daily,weekly,n
   2. Selected waystone — Tap a waystone. Ring its neighbours.
   3. Bridges + hint — Lay one bridge or two. Never let them cross.
   4. Mossgate Gatepost cairn — Restore twelve mountain cairns.
-  5. Fogpine Ridge intro — Six ridges. One old survey road.
+  5. Winter Survey board — Sealed spans. Frostbound stones.
   6. Daily Cairn result — A fresh Daily Cairn every single day.
   7. Weekly Trail medallion — A weekly trail. Eight collectible medallions.
-  8. Ending — Every number met. The road is open.
-- 本地三档原始截图：`shots/`（720×1280，25 张）、`shots_tall/`（1320×2868，25 张）、`shots_wide/`（2064×2752，25 张）。
+  8. Winter ending — Two surveys. One winter road.
+- 本地三档原始截图：`shots/`（720×1280，33 张）、`shots_tall/`（1320×2868，33 张）、`shots_wide/`（2064×2752，33 张）。
 
 ## App Review Information（提审时填写）
 
 - **Sign-in required**: No — the game has no account, no login and no network calls.
 - **Demo account**: Not needed.
-- **Notes**: Waystone: A Bridge Puzzle is a fully offline paid logic puzzle (Hashiwokakero / number bridges). The entire game is unlocked from launch: 36 sections across 6 ridges, 12 cairns, 6 ridge plates, an ending, Daily Cairn (one board per local date from 8 pools) and Weekly Trail (one per Monday–Sunday week from 8 pools, 8 medallions). Every board is verified to have exactly one connected, non-crossing solution; HINT runs on device, UNDO and RESET are always available; there is no timer or fail state. Settings includes Larger Text (115%), High Contrast, Reduce Motion, Sound and a two-step Reset All Progress. No ads, no in-app purchases, no subscriptions, no analytics, no third-party SDKs, and no permissions are requested.
-- **Review attachments (M4)**: simulator walkthrough video showing title → section select/lay bridge/undo/hint/reset → story → cairn → ridge plate → ridge intro → Daily Cairn result → Weekly medallion result → ending → Settings/Larger Text/Reset, plus iPad and iPhone screenshots.
+- **Notes**: Waystone: A Bridge Puzzle is a fully offline paid logic puzzle (Hashiwokakero / number bridges). The entire game is unlocked from launch: 36 campaign sections across 6 ridges, 24 Winter Survey sections across 4 passes, sealed spans, frostbound stones, 20 cairns, 10 plates, two endings, Daily Cairn (one board per local date from 8 pools) and Weekly Trail (one per Monday–Sunday week from 8 pools, 8 medallions). Every board is verified to have exactly one connected, non-crossing solution; HINT runs on device, UNDO and RESET are always available; there is no timer or fail state. Settings includes Larger Text (115%), High Contrast, Reduce Motion, Sound and a two-step Reset All Progress. No ads, no in-app purchases, no subscriptions, no analytics, no third-party SDKs, and no permissions are requested.
+- **Review attachments (M4)**: simulator walkthrough video showing title → section select/lay bridge/undo/hint/reset → story → cairn → ridge plate → ridge intro → Daily Cairn result → Weekly medallion result → campaign ending → Winter Survey board with sealed span denial and frostbound rule → winter cairn/pass plate/pass intro → THE WINTER ROAD → Settings/Larger Text/Reset, plus iPad and iPhone screenshots.
 
 ## Privacy questionnaire notes
 
@@ -111,10 +115,10 @@ bridge puzzle,logic,number,hashiwokakero,offline,premium,relaxing,daily,weekly,n
 ## Review-risk checklist
 
 - 4.3 spam/duplicate: Waystone is a number-bridge (Hashiwokakero) logic puzzle — a genre not present elsewhere in this catalogue — with original procedural slate/amber art, new title/screenshots, a new survey-road story/cast and genuinely distinct visibility + connectivity rules.
-- 2.1 performance: full 36-section campaign, Daily and Weekly, Field Atlas and Settings exercised through headless UI playthrough (509 checks) and 25 deterministic captures at phone, tall phone and iPad sizes; rules suite 11113 checks.
+- 2.1 performance: full 60-section campaign (36 campaign + 24 winter), Daily and Weekly, Field Atlas and Settings exercised through headless UI playthrough (739 checks) and 33 deterministic captures at phone, tall phone and iPad sizes; rules suite 16609 checks.
 - 5.1.1 privacy: no account, no data collection, no permissions; privacy policy and support pages shipped.
 - 3.1.1 IAP: none; paid up-front only.
-- 4.2 minimum functionality: complete 36-section campaign, two offline retention modes, 12 cairns, 6 ridge plates, 8 medallions, hint/undo, accessibility settings.
+- 4.2 minimum functionality: complete 60-section campaign across two surveys, two offline retention modes, 20 cairns, 10 plates, 8 medallions, hint/undo, accessibility settings.
 - Availability excludes China mainland per user rule; all other territories remain on sale.
 - New-project SDK rule: when M4 begins, archive with Xcode 27 / iOS 27 SDK (not Xcode 26).
 

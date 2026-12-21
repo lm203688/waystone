@@ -6,7 +6,7 @@ A rain-washed slate mountain. A survey road lost below the clouds. Carved waysto
 
 - Genre: logic puzzle (number bridges / Hashiwokakero) with light narrative progression and collection.
 - Platform: iPhone + iPad portrait (360×640 logical, scales to 9:16–3:4), English only.
-- Session length: 2–6 minutes per section; 36 sections in the campaign, plus Daily Cairn and Weekly Trail.
+- Session length: 2–6 minutes per section; 36 sections in the campaign plus 24 in the Winter Survey, plus Daily Cairn and Weekly Trail.
 - Business model: paid up front (US$4.99), no ads, no IAP, no subscriptions, no account, no network.
 
 ## 2. Core rules
@@ -65,9 +65,9 @@ Campaign scaling: 6×6 → 9×9, 7 → 22 islands, par 8 → 35. Every board in 
 - **Title**: logo art, BEGIN/CONTINUE/REVISIT THE SURVEY, Daily Cairn, Weekly Trail, Field Atlas, Settings, How to Play, quick toggles HC / Sound / Motion.
 - **Game HUD**: MENU, ridge/section counter (or mode name), moves + par, speaker card with title/intro, board panel, status/hint line, UNDO / HINT / RESET.
 - **Section clear**: story modal with stars, moves/par/hints and story text → cairn modal if earned → plate modal if earned → next ridge intro or ending.
-- **Field Atlas**: scrollable collection of 12 cairn postcards, 6 ridge plates and 8 weekly medallions with locked silhouettes.
+- **Field Atlas**: scrollable collection of 12 campaign cairn postcards, 8 winter cairn postcards, 6 ridge plates, 4 pass plates and 8 weekly medallions with locked silhouettes.
 - **Settings**: Larger Text, High Contrast, Sound, Reduce Motion, two-step Reset All Progress; preferences persist across resets.
-- **Persistence**: JSON at `user://waystone_save.json` (`WAYSTONE_SAVE` env override for tests/captures), schema `SAVE_VERSION = 1`; corrupt saves rejected safely. Saves after every move/section/reward/toggle.
+- **Persistence**: JSON at `user://waystone_save.json` (`WAYSTONE_SAVE` env override for tests/captures), schema `SAVE_VERSION = 2`; corrupt saves rejected safely. Saves after every move/section/reward/toggle.
 
 ## 7. Accessibility and inclusion
 
@@ -79,4 +79,16 @@ Campaign scaling: 6×6 → 9×9, 7 → 22 islands, par 8 → 35. Every board in 
 ## 8. M1 scope vs future milestones
 
 - **M1 (done)**: complete playable game (campaign 36, Daily, Weekly, Field Atlas, Settings), procedural art/audio, rules + UI tests, icon, 3-tier screenshots, store frames, GitHub Pages, CI, docs and App Store metadata.
+- **M2 (done)**: **The Winter Survey** — 24 winter sections across 4 passes, sealed spans, frostbound stones, 8 winter cairns, 4 pass plates, 6 winter speakers (Nell Frost, Orin Vale, Mara Sledge, Brother Ansel, Tamsin Reed, The Long-Night Keeper), pass intro scenes and ending `THE WINTER ROAD`; 33-frame captures, updated store frames, Pages, CI and metadata.
 - **M4 (later, not started)**: Xcode 27 / iOS 27 SDK archive, ASC record creation, metadata upload, screenshots into `APP_IPHONE_67` / `APP_IPAD_PRO_3GEN_129`, availability excluding mainland China, review submission — scheduled after the existing App Review queue clears and after Echoes: The Velvet Alibi / Harborlight.
+
+## 9. M2 — The Winter Survey
+
+- **Structure**: 4 passes × 6 sections = 24 new sections (`win11`…`win46`) alongside the 36-section campaign. Sizes grow from 6×6 to 9×9; n from 8 to 22; par from 7 to 25. Total stars in the winter campaign: 72.
+- **Passes**: Frostgate Pass, Glasswater Pass, Whitebell Pass, Aurora Pass; each has its own title, keeper, hiker card, intro vista and illustrated pass plate.
+- **Sealed spans (封冻桥)**: each winter puzzle lists pre-built locked bridges (`fixed` `[a,b,mult]`) that belong to the unique solution. They render as ice-blue twin rails with a central ice diamond; tapping one gives the denial toast “That span is sealed by winter ice.” Moves and stars count only bridges added by the player (`par - fixed_sum`).
+- **Frostbound stones (霜缚石)**: islands listed in `frost` show an ice ring and five ice spikes. They accept one bridge only; a second bridge is denied with “Frostbound waystones take single bridges only.”
+- **Rewards**: every third winter section restores a winter cairn (`wc1`…`wc8`); section 6 of each pass awards a pass plate. Finishing the final section opens the ending **THE WINTER ROAD**, tallying 24 sections, 8/8 cairns, 4/4 pass plates and stars.
+- **Title and atlas**: the title screen adds THE WINTER SURVEY / CONTINUE / REVISIT THE WINTER SURVEY button beneath the campaign button; footer reads `60 SECTIONS · 20 CAIRNS · 10 RIDGES · 8 MEDALLIONS`. Field Atlas gains winter stats, 8 winter cairn postcards and 4 pass plates.
+- **Generation and verification**: offline Python generator (`/tmp/waygen2/gen.py`) samples island layouts, builds a connected non-crossing solution by Kruskal, adds extra and double bridges, chooses frost islands and fixed spans, then a constraint-propagating backtracking solver confirms a unique connected solution with at least three branch nodes. GDScript rule tests verify all 24 winter boards and rules; UI playthrough clears all 24 winter sections with real buttons.
+- **Test baseline (M2)**: `test_rules.gd` 16609 checks / 0 failures; `test_playthrough.gd` 739 checks / 0 failures; `capture_shots.gd` outputs 33 frames per tier (720×1280, 1320×2868, 2064×2752); `tools/check_pages.py` passes.

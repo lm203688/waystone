@@ -5,7 +5,7 @@ extends RefCounted
 # equal its number; all stones must form one connected network.
 
 const Data = preload("res://scripts/data.gd")
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 const DEFAULT_SAVE := "user://waystone_save.json"
 
 const DAILY_POOLS := 8
@@ -20,6 +20,12 @@ var medallions: Dictionary = {}
 var daily_done: Dictionary = {}
 var weekly_done: Dictionary = {}
 var campaign_finished: bool = false
+# Winter Survey progress (M2)
+var winter_completed: Dictionary = {}
+var winter_stars: Dictionary = {}
+var winter_cairns: Dictionary = {}
+var winter_plates: Dictionary = {}
+var winter_finished: bool = false
 
 # ── Preferences ───────────────────────────────────────────────────────
 var larger_text: bool = false
@@ -38,6 +44,9 @@ var edges: Array = []
 var solution_counts: Array = []
 var counts: Array = []
 var degrees: Array = []
+var locked_edges: Array = []
+var frost_islands: Dictionary = {}
+var fixed_counts: Array = []
 var moves: int = 0
 var hints_used: int = 0
 var selected: int = -1
@@ -85,6 +94,11 @@ func load_game() -> bool:
 	daily_done = _sanitize_dict(d.get("daily_done", {}))
 	weekly_done = _sanitize_dict(d.get("weekly_done", {}))
 	campaign_finished = bool(d.get("campaign_finished", false))
+	winter_completed = _sanitize_dict(d.get("winter_completed", {}))
+	winter_stars = _sanitize_dict(d.get("winter_stars", {}))
+	winter_cairns = _sanitize_dict(d.get("winter_cairns", {}))
+	winter_plates = _sanitize_dict(d.get("winter_plates", {}))
+	winter_finished = bool(d.get("winter_finished", false))
 	larger_text = bool(d.get("larger_text", false))
 	high_contrast = bool(d.get("high_contrast", false))
 	reduce_motion = bool(d.get("reduce_motion", false))
@@ -111,6 +125,11 @@ func save_game() -> bool:
 		"daily_done": daily_done,
 		"weekly_done": weekly_done,
 		"campaign_finished": campaign_finished,
+		"winter_completed": winter_completed,
+		"winter_stars": winter_stars,
+		"winter_cairns": winter_cairns,
+		"winter_plates": winter_plates,
+		"winter_finished": winter_finished,
 		"larger_text": larger_text,
 		"high_contrast": high_contrast,
 		"reduce_motion": reduce_motion,
@@ -133,12 +152,20 @@ func reset_all_progress() -> void:
 	daily_done.clear()
 	weekly_done.clear()
 	campaign_finished = false
+	winter_completed.clear()
+	winter_stars.clear()
+	winter_cairns.clear()
+	winter_plates.clear()
+	winter_finished = false
 	puzzle = {}
 	puzzle_index = -1
 	islands = []
 	edges = []
 	counts = []
 	degrees = []
+	locked_edges = []
+	frost_islands = {}
+	fixed_counts = []
 	selected = -1
 	moves = 0
 	hints_used = 0
@@ -303,6 +330,9 @@ func _setup_board() -> void:
 	edges = []
 	solution_counts = []
 	islands = []
+	locked_edges = []
+	frost_islands = {}
+	fixed_counts = []
 	for isl in puzzle.get("islands", []):
 		islands.append({"r": int(isl[0]), "c": int(isl[1]), "n": int(isl[2])})
 	var rows: int = int(puzzle["rows"])
@@ -328,6 +358,23 @@ func _setup_board() -> void:
 		solution_counts.append(0)
 	for isl in islands:
 		degrees.append(0)
+	for e in range(edges.size()):
+		locked_edges.append(false)
+	for fi in puzzle.get("frost", []):
+		var fidx: int = int(fi)
+		if fidx >= 0 and fidx < islands.size():
+			frost_islands[fidx] = true
+	# Sealed spans: pre-built, immutable bridges that count from the start.
+	for fx in puzzle.get("fixed", []):
+		var fk: String = _pair_key(int(fx[0]), int(fx[1]))
+		if lookup.has(fk):
+			var fe: int = int(lookup[fk])
+			var fv: int = int(fx[2])
+			locked_edges[fe] = true
+			counts[fe] = fv
+			degrees[int(edges[fe][0])] = int(degrees[int(edges[fe][0])]) + fv
+			degrees[int(edges[fe][1])] = int(degrees[int(edges[fe][1])]) + fv
+	fixed_counts = counts.duplicate()
 	for sol in puzzle.get("solution", []):
 		var k: String = _pair_key(int(sol[0]), int(sol[1]))
 		if lookup.has(k):
@@ -389,10 +436,14 @@ func bridge_count(e: int) -> int:
 func can_add_bridge(e: int) -> bool:
 	if e < 0 or e >= edges.size():
 		return false
+	if bool(locked_edges[e]):
+		return false
 	if int(counts[e]) >= 2:
 		return false
 	var a: int = int(edges[e][0])
 	var b: int = int(edges[e][1])
+	if int(counts[e]) >= 1 and (frost_islands.has(a) or frost_islands.has(b)):
+		return false
 	if int(degrees[a]) >= int(islands[a]["n"]) or int(degrees[b]) >= int(islands[b]["n"]):
 		return false
 	if edge_would_cross(e):
@@ -424,6 +475,8 @@ func tap_stone(i: int) -> Dictionary:
 			return {"changed": false, "message": "Another waystone blocks that line.", "solved": false, "denied": true}
 		return {"changed": false, "message": "Waystones must share a row or column.", "solved": false, "denied": true}
 	var cur: int = int(counts[e])
+	if bool(locked_edges[e]):
+		return {"changed": false, "message": "That span is sealed by winter ice.", "solved": false, "denied": true}
 	if cur == 2:
 		_push_undo()
 		var ea: int = int(edges[e][0])
@@ -434,8 +487,12 @@ func tap_stone(i: int) -> Dictionary:
 		return _after_change()
 	if not can_add_bridge(e):
 		var msg: String = "That waystone is already at its number."
+		var fa: int = int(edges[e][0])
+		var fb: int = int(edges[e][1])
 		if edge_would_cross(e):
 			msg = "Bridges cannot cross."
+		elif cur >= 1 and (frost_islands.has(fa) or frost_islands.has(fb)):
+			msg = "Frostbound waystones take single bridges only."
 		return {"changed": false, "message": msg, "solved": false, "denied": true}
 	_push_undo()
 	var a2: int = int(edges[e][0])
@@ -466,12 +523,11 @@ func undo() -> bool:
 func reset_board() -> void:
 	if solved:
 		return
-	counts = []
-	for e in range(edges.size()):
-		counts.append(0)
+	counts = fixed_counts.duplicate()
 	degrees = []
 	for i in range(islands.size()):
 		degrees.append(0)
+	_recompute_degrees()
 	moves = 0
 	selected = -1
 	undo_stack.clear()
@@ -617,11 +673,39 @@ func _finish_current() -> Dictionary:
 			res["first_time"] = true
 			res["pennant"] = pool_i
 			save_game()
+	elif mode == "winter":
+		var wjob: String = str(puzzle["id"])
+		res["first_time"] = not winter_completed.has(wjob)
+		if not winter_completed.has(wjob):
+			winter_completed[wjob] = true
+		var wprev: int = int(winter_stars.get(wjob, 0))
+		if got_stars > wprev:
+			winter_stars[wjob] = got_stars
+		var wci: int = int(puzzle.get("cairn", -1))
+		if wci >= 0 and wci < Data.WINTER_CAIRNS.size():
+			var wcid: String = str(Data.WINTER_CAIRNS[wci]["id"])
+			if not winter_cairns.has(wcid):
+				winter_cairns[wcid] = true
+				res["new_cairn"] = wci
+		if int(puzzle["slot"]) == 6:
+			var wridge: int = int(puzzle["ridge"])
+			var wpkey: String = str(wridge)
+			if not winter_plates.has(wpkey):
+				winter_plates[wpkey] = true
+				res["new_plate"] = wridge - 1
+		var wall_done: bool = winter_completed.size() >= Data.WINTER.size()
+		res["campaign_finished"] = wall_done
+		res["winter"] = true
+		if wall_done:
+			winter_finished = true
+		save_game()
 	last_result = res
 	return res
 
 
 func current_ridge() -> Dictionary:
+	if mode == "winter" and not puzzle.is_empty():
+		return Data.WINTER_RIDGES[clampi(int(puzzle["ridge"]) - 1, 0, Data.WINTER_RIDGES.size() - 1)]
 	if mode == "campaign" and not puzzle.is_empty():
 		return Data.RIDGES[clampi(int(puzzle["ridge"]) - 1, 0, Data.RIDGES.size() - 1)]
 	return {}
@@ -631,3 +715,62 @@ func next_job_exists() -> bool:
 	if mode != "campaign":
 		return false
 	return puzzle_index + 1 < Data.CAMPAIGN.size()
+
+
+# ── Winter Survey queries (M2) ────────────────────────────────────────
+
+func total_winter() -> int:
+	return Data.WINTER.size()
+
+
+func winter_done_count() -> int:
+	return winter_completed.size()
+
+
+func winter_total_stars() -> int:
+	var total: int = 0
+	for k in winter_stars.keys():
+		total += int(winter_stars[k])
+	return total
+
+
+func winter_max_stars() -> int:
+	return total_winter() * 3
+
+
+func current_winter_index() -> int:
+	for i in range(Data.WINTER.size()):
+		if not winter_completed.has(Data.WINTER[i]["id"]):
+			return i
+	return Data.WINTER.size() - 1
+
+
+func is_winter_unlocked(index: int) -> bool:
+	if index <= 0:
+		return true
+	return winter_completed.has(Data.WINTER[index - 1]["id"])
+
+
+func next_winter_id() -> String:
+	var idx: int = current_winter_index()
+	for i in range(Data.WINTER.size()):
+		if not winter_completed.has(Data.WINTER[i]["id"]):
+			return Data.WINTER[i]["id"]
+	return Data.WINTER[idx]["id"]
+
+
+func start_winter_index(index: int) -> bool:
+	if index < 0 or index >= Data.WINTER.size():
+		return false
+	mode = "winter"
+	puzzle_index = index
+	puzzle = Data.WINTER[index]
+	_setup_board()
+	return true
+
+
+func start_winter_id(job_id: String) -> bool:
+	for i in range(Data.WINTER.size()):
+		if Data.WINTER[i]["id"] == job_id:
+			return start_winter_index(i)
+	return false

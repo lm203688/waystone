@@ -33,7 +33,10 @@ func setup(game_state: RefCounted) -> void:
 		btn.text = ""
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		btn.tooltip_text = "Waystone %d" % int(state.islands[i]["n"])
+		var tip: String = "Waystone %d" % int(state.islands[i]["n"])
+		if state.frost_islands.has(i):
+			tip += " (frostbound: single bridges only)"
+		btn.tooltip_text = tip
 		var empty := StyleBoxEmpty.new()
 		for sname in ["normal", "hover", "pressed", "focus", "disabled"]:
 			btn.add_theme_stylebox_override(sname, empty)
@@ -154,9 +157,14 @@ func _draw_bridge(e: int, cnt: int, cell: float) -> void:
 	var span: float = (en - s).length()
 	if span <= 2.0:
 		return
+	var locked: bool = bool(state.locked_edges[e]) if e < state.locked_edges.size() else false
 	var rail_col: Color = Palette.bridge_color(hc)
 	var shadow: Color = Palette.bridge_shadow(hc)
 	var plank_col: Color = Color("#3B2A1B") if hc else Color("#8C6239")
+	if locked:
+		rail_col = Palette.HC_CYAN if hc else Color("#9BDCF0")
+		shadow = Color("#000000") if hc else Color("#25506A")
+		plank_col = Palette.HC_CYAN if hc else Color("#5FB3D1")
 	var offsets: Array = [0.0] if cnt == 1 else [-3.2, 3.2]
 	# Planks first
 	var step: float = maxf(cell * 0.21, 6.0)
@@ -170,10 +178,17 @@ func _draw_bridge(e: int, cnt: int, cell: float) -> void:
 		var a: Vector2 = s + perp * float(off)
 		var b: Vector2 = en + perp * float(off)
 		if not hc:
+			if locked:
+				draw_line(a, b, Color(rail_col.r, rail_col.g, rail_col.b, 0.24), 8.0, true)
 			draw_line(a + Vector2(0, 1.6), b + Vector2(0, 1.6), shadow, 4.6, true)
-			draw_line(a, b, rail_col, 2.2, true)
+			draw_line(a, b, rail_col, 2.2 if not locked else 2.8, true)
 		else:
-			draw_line(a, b, rail_col, 3.0, true)
+			draw_line(a, b, rail_col, 3.0 if not locked else 3.6, true)
+	if locked:
+		# Small ice diamond at the middle of a sealed span.
+		var mid: Vector2 = (s + en) * 0.5
+		var ds: float = maxf(4.0, cell * 0.075)
+		draw_colored_polygon(PackedVector2Array([mid + Vector2(0, -ds), mid + Vector2(ds, 0), mid + Vector2(0, ds), mid + Vector2(-ds, 0)]), Palette.HC_CYAN if hc else Color("#E8FAFF"))
 
 
 func _draw_stone(i: int, cell: float) -> void:
@@ -186,7 +201,7 @@ func _draw_stone(i: int, cell: float) -> void:
 	var is_target: bool = false
 	if int(state.selected) >= 0 and int(state.selected) != i:
 		var e: int = state.edge_index(int(state.selected), i)
-		if e >= 0 and (int(state.counts[e]) == 2 or state.can_add_bridge(e)):
+		if e >= 0 and (state.locked_edges[e] or int(state.counts[e]) == 2 or state.can_add_bridge(e)):
 			is_target = true
 	var is_hint: bool = i == hint_a or i == hint_b
 	# Shadow
@@ -222,6 +237,15 @@ func _draw_stone(i: int, cell: float) -> void:
 	var ts: Vector2 = FontBold.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 	var num_col: Color = Palette.HC_TEXT if hc else (Color("#FFF8E8") if not complete else Color("#FFF4D8"))
 	draw_string(FontBold, Vector2(c.x - ts.x * 0.5, c.y + fs * 0.34), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, num_col)
+	# Frostbound halo: these stones accept single bridges only.
+	if state.frost_islands.has(i):
+		var ice_col: Color = Palette.HC_CYAN if hc else Color("#A9E4F5")
+		draw_arc(c, r * 1.07, 0, TAU, 28, Color(ice_col.r, ice_col.g, ice_col.b, 0.55), 2.2, true)
+		for k in range(5):
+			var ang: float = -PI * 0.5 + (float(k) - 2.0) * 0.44
+			var p1: Vector2 = c + Vector2(cos(ang), sin(ang)) * r * 1.04
+			var p2: Vector2 = c + Vector2(cos(ang), sin(ang)) * r * 1.24
+			draw_line(p1, p2, ice_col, 1.8, true)
 	# Satisfied marker ring
 	if complete:
 		draw_arc(c, r * 0.64, 0, TAU, 24, Palette.HC_CYAN if hc else Palette.AMBER, 2.0, true)

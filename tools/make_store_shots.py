@@ -24,17 +24,17 @@ PINE = (45, 82, 88)
 MUTED = (101, 113, 126)
 
 KICKER = "W A Y S T O N E   :   A   B R I D G E   P U Z Z L E"
-FOOTER = "36 sections · 12 cairns · 6 ridge plates · Daily & Weekly · Offline · No ads · No IAP"
+FOOTER = "60 sections · 20 cairns · 10 plates · Winter Survey · Offline · No ads · No IAP"
 
 SHOTS = [
     ("01_title.png", "JOIN THE STONES.\nREBUILD THE OLD ROAD.", RUST),
     ("04_stone_selected.png", "TAP A WAYSTONE.\nRING ITS NEIGHBOURS.", MIST),
     ("05_hint_and_bridges.png", "LAY ONE BRIDGE OR TWO.\nNEVER LET THEM CROSS.", RUST),
     ("08_cairn_restored.png", "RESTORE TWELVE\nMOUNTAIN CAIRNS.", MIST),
-    ("10_ridge_intro.png", "SIX RIDGES.\nONE OLD SURVEY ROAD.", RUST),
+    ("26_winter_board.png", "THE WINTER SURVEY.\nSEALED SPANS. FROSTBOUND STONES.", RUST),
     ("16_daily_cairn_result.png", "A FRESH DAILY CAIRN\nEVERY SINGLE DAY.", MIST),
     ("18_weekly_medallion_result.png", "A WEEKLY TRAIL.\nEIGHT COLLECTIBLE MEDALLIONS.", RUST),
-    ("22_ending_summit.png", "EVERY NUMBER MET.\nTHE ROAD IS OPEN.", MIST),
+    ("32_winter_ending.png", "TWO SURVEYS.\nONE WINTER ROAD.", MIST),
 ]
 
 

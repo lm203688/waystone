@@ -66,6 +66,9 @@ func _solve_with_buttons(solution: Array) -> void:
 		var a: int = int(mv[0])
 		var b: int = int(mv[1])
 		var mult: int = int(mv[2])
+		var e_check: int = main.state.edge_index(a, b)
+		if e_check >= 0 and e_check < main.state.locked_edges.size() and bool(main.state.locked_edges[e_check]):
+			continue
 		for k in range(mult):
 			var ba: Button = _find(main, "Stone%d" % a) as Button
 			var bb: Button = _find(main, "Stone%d" % b) as Button
@@ -99,6 +102,7 @@ func _run() -> void:
 	var sub_lbl: Label = _find(main, "SubtitleLabel") as Label
 	check(sub_lbl != null and sub_lbl.text.replace(" ", "").contains("BRIDGEPUZZLE"), "subtitle spells A BRIDGE PUZZLE")
 	check(_button_has_text("StartButton", "BEGIN THE SURVEY"), "fresh start button says BEGIN THE SURVEY")
+	check(_button_has_text("WinterButton", "THE WINTER SURVEY"), "fresh winter button says THE WINTER SURVEY")
 	check(_find(main, "DailyButton") != null and _find(main, "WeeklyButton") != null, "daily and weekly buttons exist")
 	check(_find(main, "AlbumButton") != null and _find(main, "SettingsButton") != null, "atlas and settings exist")
 	check(_find(main, "HowToPlayButton") != null, "how-to-play button exists")
@@ -130,6 +134,8 @@ func _run() -> void:
 	check(main._modal_kind == "howto", "how-to modal opens")
 	check(_has_label_containing("carved number"), "how-to explains carved numbers")
 	check(_has_label_containing("one connected road"), "how-to explains connectivity")
+	check(_has_label_containing("sealed spans"), "how-to explains sealed spans")
+	check(_has_label_containing("Frostbound waystones"), "how-to explains frostbound stones")
 	_press_button("HowToCloseButton"); await _frames(1)
 	check(main._modal_kind == "", "how-to closes")
 
@@ -137,8 +143,11 @@ func _run() -> void:
 	_press_button("AlbumButton"); await _frames(1)
 	check(main._modal_kind == "album", "field atlas opens")
 	check(_find(main, "AlbumCairns") != null and _find(main, "AlbumPlates") != null and _find(main, "AlbumMedallions") != null, "atlas sections render")
+	check(_find(main, "AlbumWinterCairns") != null and _find(main, "AlbumWinterPlates") != null, "winter atlas sections render")
 	check(_has_label_containing("Undiscovered cairn"), "locked cairns named undiscovered")
+	check(_has_label_containing("Undiscovered winter cairn"), "locked winter cairns named undiscovered")
 	check(_has_label_containing("0 / 36 SECTIONS"), "atlas counts start at zero")
+	check(_has_label_containing("WINTER SURVEY  ·  0 / 24 SECTIONS"), "winter atlas counts start at zero")
 	_press_button("AlbumCloseButton"); await _frames(1)
 	check(main._modal_kind == "", "atlas closes")
 
@@ -293,6 +302,68 @@ func _run() -> void:
 	check(_has_label_containing(str(Data.MEDALLION_NAMES[widx])), "atlas lists unlocked medallion name")
 	_press_button("AlbumCloseButton"); await _frames(1)
 
+	# ── Winter Survey through all 24 sections using real buttons
+	_press_button("WinterButton"); await _frames(2)
+	check(main._screen == "game" and main._mode == "winter", "winter enters game screen")
+	check(main.state.puzzle["id"] == "win11", "winter starts at win11")
+	check((_find(main, "HudTitle") as Label).text.contains("PASS 1/4") and (_find(main, "HudTitle") as Label).text.contains("SECTION 1/6"), "winter HUD shows pass 1 section 1")
+	check(_find(main, "Stone0") != null and _find(main, "UndoButton") != null, "winter board controls present")
+	# sealed span cannot be edited through real buttons
+	var wfixed: Array = main.state.puzzle["fixed"]
+	if not wfixed.is_empty():
+		var sfa: int = int(wfixed[0][0]); var sfb: int = int(wfixed[0][1])
+		var sf_e: int = main.state.edge_index(sfa, sfb)
+		var sf_before: int = int(main.state.counts[sf_e])
+		_press_button("Stone%d" % sfa); _press_button("Stone%d" % sfb); await _frames(1)
+		check(int(main.state.counts[sf_e]) == sf_before, "sealed span unchanged by taps")
+		check(main._toast_panel.visible, "sealed span raises denial toast")
+		check(_has_label_containing("sealed by winter ice"), "sealed span denial text shown")
+		_press_button("Stone%d" % sfa); await _frames(1)
+	# solve all winter sections
+	for wi in range(Data.WINTER.size()):
+		var wp: Dictionary = Data.WINTER[wi]
+		check(main._screen == "game" and main._mode == "winter", "winter section %d on game screen" % wi)
+		check(main.state.puzzle["id"] == str(wp["id"]), "winter section %d is %s" % [wi, str(wp["id"])])
+		_solve_with_buttons(wp["solution"]); await _frames(1)
+		check(main.state.solved, "winter %s solved via buttons" % str(wp["id"]))
+		check(main._modal_kind == "story", "winter %s story modal" % str(wp["id"]))
+		check((_find(main, "StoryCopy") as Label).text == str(wp["story"]), "winter %s story text matches" % str(wp["id"]))
+		_press_button("StoryContinueButton"); await _frames(2)
+		if int(wp["slot"]) == 3 or int(wp["slot"]) == 6:
+			check(main._modal_kind == "cairn", "winter %s cairn modal" % str(wp["id"]))
+			check(_find(main, "CairnVista") != null and _find(main, "CairnCopy") != null, "winter %s cairn content" % str(wp["id"]))
+			_press_button("CairnContinueButton"); await _frames(2)
+		if int(wp["slot"]) == 6:
+			check(main._modal_kind == "plate", "winter %s plate modal" % str(wp["id"]))
+			check(_find(main, "PlateVista") != null and _find(main, "PlateCopy") != null, "winter %s plate content" % str(wp["id"]))
+			_press_button("PlateContinueButton"); await _frames(2)
+			if wi == Data.WINTER.size() - 1:
+				check(main._modal_kind == "ending", "winter final section opens ending")
+				check(_has_label_containing("THE WINTER ROAD"), "winter ending headline")
+				check(_find(main, "EndingVista") != null and _find(main, "EndingCopy") != null, "winter ending art and copy")
+				check(_has_label_containing("24 SECTIONS  ·  8/8 CAIRNS  ·  4/4 PASS PLATES  ·  72 STARS"), "winter ending tallies complete run")
+				_press_button("EndingReturnButton"); await _frames(2)
+				check(main._screen == "title" and main._modal_kind == "", "winter ending returns to title")
+			else:
+				check(main._modal_kind == "ridge_intro", "winter %s next pass intro" % str(wp["id"]))
+				check(_has_label_containing("PASS %d OF 4" % (int(wp["ridge"]) + 1)), "winter pass intro counter")
+				check(_button_has_text("RidgeStartButton", "BEGIN THE PASS"), "winter pass intro button")
+				_press_button("RidgeStartButton"); await _frames(2)
+	check(main.state.winter_completed.size() == 24, "all 24 winter sections completed via UI")
+	check(main.state.winter_cairns.size() == 8, "all 8 winter cairns unlocked via UI")
+	check(main.state.winter_plates.size() == 4, "all 4 winter pass plates unlocked via UI")
+	check(main.state.winter_finished, "winter finished via UI")
+	check(main.state.winter_total_stars() == 72, "72 winter stars on par run via UI")
+	check(_button_has_text("WinterButton", "REVISIT THE WINTER SURVEY"), "winter title button changes after full clear")
+	# Field Atlas includes complete winter collection
+	_press_button("AlbumButton"); await _frames(1)
+	check(_has_label_containing("WINTER SURVEY  ·  24 / 24 SECTIONS  ·  8 / 8 CAIRNS  ·  4 / 4 PASS PLATES  ·  72 STARS"), "atlas shows full winter collection")
+	check(not _has_label_containing("Undiscovered winter cairn"), "atlas has no undiscovered winter cairns")
+	check(not _has_label_containing("Undiscovered pass plate"), "atlas has no undiscovered pass plates")
+	check(_has_label_containing("Frostgate Marker"), "atlas lists first winter cairn name")
+	check(_has_label_containing("Aurora Span"), "atlas lists final winter pass plate")
+	_press_button("AlbumCloseButton"); await _frames(1)
+
 	# Revisit campaign goes to w11 and replays cleanly
 	_press_button("StartButton"); await _frames(2)
 	check(main._screen == "game" and main.state.puzzle["id"] == "w11", "revisit starts at w11")
@@ -316,8 +387,10 @@ func _run() -> void:
 	check(main._screen == "title" and main._modal_kind == "", "reset returns to title")
 	check(main.state.completed_jobs.is_empty() and main.state.cairns.is_empty() and main.state.plates.is_empty(), "reset clears campaign collectibles")
 	check(main.state.medallions.is_empty() and main.state.daily_done.is_empty() and main.state.weekly_done.is_empty(), "reset clears daily and weekly marks")
+	check(main.state.winter_completed.is_empty() and main.state.winter_cairns.is_empty() and main.state.winter_plates.is_empty() and not main.state.winter_finished, "reset clears winter survey progress")
 	check(main.state.larger_text, "reset keeps larger text preference")
 	check(_button_has_text("StartButton", "BEGIN THE SURVEY"), "start button resets after progress wipe")
+	check(_button_has_text("WinterButton", "THE WINTER SURVEY"), "winter button resets after progress wipe")
 
 	print("PLAYTHROUGH PASS: %d checks, %d failures" % [checks, failures])
 	main.queue_free()

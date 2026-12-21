@@ -58,10 +58,14 @@ func _press(target: String) -> void:
 
 func _apply_units(solution: Array, max_units: int) -> int:
 	var done: int = 0
+	var st = main.state
 	for mv in solution:
 		if done >= max_units:
 			break
 		var a: int = int(mv[0]); var b: int = int(mv[1]); var mult: int = int(mv[2])
+		var e_skip: int = st.edge_index(a, b)
+		if e_skip >= 0 and e_skip < st.locked_edges.size() and bool(st.locked_edges[e_skip]):
+			continue
 		for k in range(mult):
 			if done >= max_units:
 				break
@@ -305,6 +309,81 @@ func _run() -> void:
 	# 25 Completed title
 	main._show_title(); await _frames(2)
 	await _shot("25_title_complete.png")
+
+	# ── Winter Survey showcase (M2) ─────────────────────────────────────
+	s = main.state
+	s.larger_text = false
+	s.high_contrast = false
+	s.reduce_motion = false
+	s.sound_on = true
+	# 26 Fresh winter board with sealed span and frostbound stone
+	_press("WinterButton"); await _frames(2)
+	await _shot("26_winter_board.png")
+	# 27 Sealed span denial toast
+	var w11: Dictionary = Data.WINTER[0]
+	var wfx: Array = w11["fixed"][0]
+	_press("Stone%d" % int(wfx[0])); await _frames(1)
+	_press("Stone%d" % int(wfx[1])); await _frames(2)
+	await _shot("27_winter_sealed.png", true)
+	_press("Stone%d" % int(wfx[0])); await _frames(1)
+	# 28 Winter bridges plus hint
+	_apply_units(w11["solution"], 4); await _frames(1)
+	_press("HintButton"); await _frames(2)
+	await _shot("28_winter_bridges.png")
+
+	# 29 Winter cairn modal on win13
+	s.winter_completed = {"win11": true, "win12": true}
+	s.winter_stars = {"win11": 3, "win12": 3}
+	s.winter_cairns = {}
+	s.winter_plates = {}
+	s.winter_finished = false
+	main._show_game("winter", "win13"); await _frames(2)
+	_sync_solution(Data.WINTER[2]["solution"]); await _frames(2)
+	_press("StoryContinueButton"); await _frames(2)
+	await _shot("29_winter_cairn.png")
+	_press("CairnContinueButton"); await _frames(2)
+
+	# 30 Winter pass plate + 31 pass intro on win16
+	s.winter_completed = {}
+	s.winter_stars = {}
+	for wi in range(5):
+		s.winter_completed[str(Data.WINTER[wi]["id"])] = true
+		s.winter_stars[str(Data.WINTER[wi]["id"])] = 3
+	s.winter_cairns = {"wc1": true}
+	s.winter_plates = {}
+	s.winter_finished = false
+	s.save_game()
+	main._show_game("winter", "win16"); await _frames(2)
+	_sync_solution(Data.WINTER[5]["solution"]); await _frames(2)
+	_press("StoryContinueButton"); await _frames(2)
+	_press("CairnContinueButton"); await _frames(2)
+	await _shot("30_winter_pass_plate.png")
+	_press("PlateContinueButton"); await _frames(2)
+	await _shot("31_winter_pass_intro.png")
+	_press("RidgeStartButton"); await _frames(2)
+
+	# 32 Winter ending after final section win46
+	s.winter_completed = {}
+	s.winter_stars = {}
+	for wi2 in range(23):
+		s.winter_completed[str(Data.WINTER[wi2]["id"])] = true
+		s.winter_stars[str(Data.WINTER[wi2]["id"])] = 3
+	s.winter_cairns = {}
+	for ci2 in range(7):
+		s.winter_cairns[str(Data.WINTER_CAIRNS[ci2]["id"])] = true
+	s.winter_plates = {"1": true, "2": true, "3": true}
+	s.winter_finished = false
+	s.save_game()
+	main._show_game("winter", "win46"); await _frames(2)
+	_sync_solution(Data.WINTER[23]["solution"]); await _frames(2)
+	_press("StoryContinueButton"); await _frames(2)
+	_press("CairnContinueButton"); await _frames(2)
+	_press("PlateContinueButton"); await _frames(2)
+	await _shot("32_winter_ending.png")
+	_press("EndingReturnButton"); await _frames(2)
+
+	# 33 Both surveys complete on title
+	await _shot("33_title_both_complete.png")
 
 	if FileAccess.file_exists(save_path):
 		DirAccess.remove_absolute(save_path)

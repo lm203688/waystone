@@ -272,7 +272,23 @@ func _close_modal() -> void:
 
 
 func _has_progress() -> bool:
-	return state.campaign_done_count() > 0 or not state.cairns.is_empty() or not state.plates.is_empty() or not state.medallions.is_empty() or not state.daily_done.is_empty() or not state.weekly_done.is_empty()
+	return state.campaign_done_count() > 0 or state.winter_done_count() > 0 or not state.cairns.is_empty() or not state.plates.is_empty() or not state.winter_cairns.is_empty() or not state.winter_plates.is_empty() or not state.medallions.is_empty() or not state.daily_done.is_empty() or not state.weekly_done.is_empty()
+
+
+func _is_winter() -> bool:
+	return _mode == "winter"
+
+
+func _ridge_list() -> Array:
+	return Data.WINTER_RIDGES if _is_winter() else Data.RIDGES
+
+
+func _cairn_list() -> Array:
+	return Data.WINTER_CAIRNS if _is_winter() else Data.CAIRNS
+
+
+func _job_list() -> Array:
+	return Data.WINTER if _is_winter() else Data.CAMPAIGN
 
 
 # ── TITLE ─────────────────────────────────────────────────────────────────
@@ -343,6 +359,16 @@ func _show_title() -> void:
 	start_btn.pressed.connect(_on_start_pressed)
 	vb.add_child(start_btn)
 
+	var winter_all: bool = state.winter_done_count() >= Data.WINTER.size()
+	var winter_text: String = "THE WINTER SURVEY"
+	if winter_all:
+		winter_text = "REVISIT THE WINTER SURVEY"
+	elif state.winter_done_count() > 0:
+		winter_text = "CONTINUE THE WINTER SURVEY"
+	var winter_btn := _make_button(winter_text, "teal", "WinterButton")
+	winter_btn.pressed.connect(_on_winter_pressed)
+	vb.add_child(winter_btn)
+
 	var mode_row := HBoxContainer.new()
 	mode_row.name = "ModeRow"
 	mode_row.add_theme_constant_override("separation", _gap(6))
@@ -396,7 +422,7 @@ func _show_title() -> void:
 	mot_btn.pressed.connect(_on_motion_pressed)
 	toggle_row.add_child(mot_btn)
 
-	var footer := _make_label("36 SECTIONS  ·  12 CAIRNS  ·  6 RIDGES", 10, "semibold", _light_muted())
+	var footer := _make_label("60 SECTIONS  ·  20 CAIRNS  ·  10 RIDGES  ·  8 MEDALLIONS", 10, "semibold", _light_muted())
 	footer.name = "TitleFooter"
 	vb.add_child(footer)
 
@@ -407,6 +433,14 @@ func _on_start_pressed() -> void:
 	if state.campaign_done_count() >= Data.CAMPAIGN.size():
 		idx = 0
 	_show_game("campaign", str(Data.CAMPAIGN[idx]["id"]))
+
+
+func _on_winter_pressed() -> void:
+	_play_sfx("click")
+	var idx: int = state.current_winter_index()
+	if state.winter_done_count() >= Data.WINTER.size():
+		idx = 0
+	_show_game("winter", str(Data.WINTER[idx]["id"]))
 
 
 func _on_daily_pressed() -> void:
@@ -470,6 +504,9 @@ func _show_game(mode: String, job_id: String = "") -> void:
 	if mode == "campaign":
 		var target_id: String = job_id if job_id != "" else state.next_campaign_id()
 		ok = state.start_campaign_id(target_id)
+	elif mode == "winter":
+		var wtarget_id: String = job_id if job_id != "" else state.next_winter_id()
+		ok = state.start_winter_id(wtarget_id)
 	elif mode == "daily":
 		ok = state.start_daily(_today())
 	elif mode == "weekly":
@@ -524,7 +561,7 @@ func _show_game(mode: String, job_id: String = "") -> void:
 	var role: String = ""
 	var title_text: String = ""
 	var intro_text: String = ""
-	if mode == "campaign":
+	if mode == "campaign" or mode == "winter":
 		var p: Dictionary = state.puzzle
 		speaker = str(p.get("speaker", ""))
 		role = str(p.get("role", ""))
@@ -646,6 +683,8 @@ func _update_hud() -> void:
 	if _hud_title != null:
 		if _mode == "campaign":
 			_hud_title.text = "RIDGE %d/6  ·  SECTION %d/6" % [int(state.puzzle.get("ridge", 1)), int(state.puzzle.get("slot", 1))]
+		elif _mode == "winter":
+			_hud_title.text = "PASS %d/4  ·  SECTION %d/6" % [int(state.puzzle.get("ridge", 1)), int(state.puzzle.get("slot", 1))]
 		elif _mode == "daily":
 			_hud_title.text = "DAILY CAIRN  ·  %s" % _today()
 		else:
@@ -770,7 +809,7 @@ func _on_solved() -> void:
 	_update_hud()
 	_play_sfx("tick")
 	_pending_res = state.last_result.duplicate(true)
-	if _mode == "campaign":
+	if _mode == "campaign" or _mode == "winter":
 		_open_story_modal()
 	else:
 		_open_mode_result_modal()
@@ -810,11 +849,11 @@ func _open_story_modal() -> void:
 	var btn_text: String = "CONTINUE"
 	if int(res.get("new_cairn", -1)) >= 0:
 		var ci: int = int(res["new_cairn"])
-		vb.add_child(_make_label("CAIRN RESTORED  ·  %s" % str(Data.CAIRNS[ci]["name"]).to_upper(), 11, "bold", Palette.highlight(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
+		vb.add_child(_make_label("CAIRN RESTORED  ·  %s" % str(_cairn_list()[ci]["name"]).to_upper(), 11, "bold", Palette.highlight(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
 		btn_text = "SEE THE CAIRN"
 	elif int(res.get("new_plate", -1)) >= 0:
 		var pi: int = int(res["new_plate"])
-		vb.add_child(_make_label("RIDGE PLATE  ·  %s" % str(Data.RIDGES[pi]["plate"]).to_upper(), 11, "bold", Palette.highlight(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
+		vb.add_child(_make_label("%s  ·  %s" % ["PASS PLATE" if _is_winter() else "RIDGE PLATE", str(_ridge_list()[pi]["plate"]).to_upper()], 11, "bold", Palette.highlight(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
 		btn_text = "HANG THE PLATE"
 	elif bool(res.get("campaign_finished", false)) and is_first:
 		btn_text = "STAND ON THE SUMMIT"
@@ -831,7 +870,7 @@ func _open_cairn_modal() -> void:
 	if ci < 0:
 		_continue_after_story()
 		return
-	var cairn: Dictionary = Data.CAIRNS[ci]
+	var cairn: Dictionary = _cairn_list()[ci]
 	_play_sfx("cairn")
 	var ctx: Dictionary = _start_modal("cairn")
 	var vb: VBoxContainer = ctx["vb"]
@@ -841,7 +880,7 @@ func _open_cairn_modal() -> void:
 	vv.name = "CairnVista"
 	vv.custom_minimum_size = Vector2(0, 156.0)
 	vv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vv.set_scene(ci, _hc(), false, "cairn")
+	vv.set_scene(ci, _hc(), false, "cairn", _is_winter())
 	vb.add_child(vv)
 	var copy_lbl := _make_label(str(cairn["text"]), 12, "regular", Palette.text(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true)
 	copy_lbl.name = "CairnCopy"
@@ -864,17 +903,17 @@ func _open_plate_modal() -> void:
 	if pi < 0:
 		_continue_after_story()
 		return
-	var ridge: Dictionary = Data.RIDGES[pi]
+	var ridge: Dictionary = _ridge_list()[pi]
 	_play_sfx("plate")
 	var ctx: Dictionary = _start_modal("plate")
 	var vb: VBoxContainer = ctx["vb"]
-	_add_kicker(vb, "RIDGE PLATE")
+	_add_kicker(vb, "PASS PLATE" if _is_winter() else "RIDGE PLATE")
 	_add_title(vb, str(ridge["plate"]).to_upper(), 21)
 	var vv := VistaView.new()
 	vv.name = "PlateVista"
 	vv.custom_minimum_size = Vector2(0, 160.0)
 	vv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vv.set_scene(pi, _hc(), false, "plate")
+	vv.set_scene(pi, _hc(), false, "plate", _is_winter())
 	vb.add_child(vv)
 	var copy_lbl := _make_label(str(ridge["plate_text"]), 12, "regular", Palette.text(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true)
 	copy_lbl.name = "PlateCopy"
@@ -882,8 +921,8 @@ func _open_plate_modal() -> void:
 	var btn_text: String = "CONTINUE"
 	if bool(_pending_res.get("campaign_finished", false)) and bool(_pending_res.get("first_time", false)):
 		btn_text = "STAND ON THE SUMMIT"
-	elif pi + 1 < Data.RIDGES.size():
-		btn_text = "ENTER %s" % str(Data.RIDGES[pi + 1]["name"]).to_upper()
+	elif pi + 1 < _ridge_list().size():
+		btn_text = "ENTER %s" % str(_ridge_list()[pi + 1]["name"]).to_upper()
 	var btn := _make_button(btn_text, "primary_small", "PlateContinueButton")
 	btn.pressed.connect(_on_plate_continue_pressed)
 	vb.add_child(btn)
@@ -891,25 +930,25 @@ func _open_plate_modal() -> void:
 
 
 func _open_ridge_intro_modal(ridge_index: int) -> void:
-	if ridge_index < 0 or ridge_index >= Data.RIDGES.size():
+	if ridge_index < 0 or ridge_index >= _ridge_list().size():
 		_show_title()
 		return
-	var ridge: Dictionary = Data.RIDGES[ridge_index]
+	var ridge: Dictionary = _ridge_list()[ridge_index]
 	_play_sfx("cairn")
 	var ctx: Dictionary = _start_modal("ridge_intro")
 	var vb: VBoxContainer = ctx["vb"]
-	_add_kicker(vb, "RIDGE %d OF %d" % [ridge_index + 1, Data.RIDGES.size()])
+	_add_kicker(vb, "%s %d OF %d" % ["PASS" if _is_winter() else "RIDGE", ridge_index + 1, _ridge_list().size()])
 	_add_title(vb, str(ridge["name"]).to_upper(), 22)
 	vb.add_child(_make_label(str(ridge["tag"]), 12, "semibold", Palette.highlight(_hc())))
 	var vv := VistaView.new()
 	vv.name = "RidgeVista"
 	vv.custom_minimum_size = Vector2(0, 144.0)
 	vv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vv.set_scene(ridge_index, _hc(), false, "plate")
+	vv.set_scene(ridge_index, _hc(), false, "plate", _is_winter())
 	vb.add_child(vv)
 	var copy_lbl := _make_label(str(ridge["blurb"]), 12, "regular", Palette.text(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true)
 	vb.add_child(copy_lbl)
-	var btn := _make_button("BEGIN THE RIDGE", "primary_small", "RidgeStartButton")
+	var btn := _make_button("BEGIN THE PASS" if _is_winter() else "BEGIN THE RIDGE", "primary_small", "RidgeStartButton")
 	btn.pressed.connect(_on_ridge_start_pressed.bind(ridge_index))
 	vb.add_child(btn)
 	_finish_modal(ctx)
@@ -919,25 +958,32 @@ func _open_ending_modal() -> void:
 	_play_sfx("ending")
 	var ctx: Dictionary = _start_modal("ending")
 	var vb: VBoxContainer = ctx["vb"]
-	_add_kicker(vb, "SURVEY COMPLETE")
-	_add_title(vb, "THE ROAD IS OPEN", 23)
-	var vv := VistaView.new()
-	vv.name = "EndingVista"
-	vv.custom_minimum_size = Vector2(0, 158.0)
-	vv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vv.set_scene(5, _hc(), false, "plate")
-	vb.add_child(vv)
-	var copy_lbl := _make_label("From Mossgate to Skyroot, every span you built is holding. The old survey road is open again — not as a line on a map, but as a way home.", 14, "regular", Palette.text(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true)
-	copy_lbl.name = "EndingCopy"
-	vb.add_child(copy_lbl)
-	var lines: Array = [
+	var ending_title: String = "THE WINTER ROAD" if _is_winter() else "THE ROAD IS OPEN"
+	var ending_copy: String = "From Frostgate to Aurora, every frozen span is holding. The winter road is open beneath the long night — and every lantern you passed is burning." if _is_winter() else "From Mossgate to Skyroot, every span you built is holding. The old survey road is open again — not as a line on a map, but as a way home."
+	var ending_lines: Array = [
+		"At Frostgate a lantern burns low, and the white bell rings through the snow.",
+		"Every winter cairn is standing. Every pass plate hangs in your Field Atlas.",
+		"Tomorrow the long night will end, and someone will follow your bridges into the morning.",
+	] if _is_winter() else [
 		"Below the clouds, a lantern burns in Fogpine and a bell rings in Cairnwell.",
 		"Every cairn is standing. Every ridge plate hangs in your Field Atlas.",
 		"Tomorrow someone else will walk this road without knowing they are walking on your bridges.",
 	]
-	for ln in lines:
+	_add_kicker(vb, "WINTER SURVEY COMPLETE" if _is_winter() else "SURVEY COMPLETE")
+	_add_title(vb, ending_title, 23)
+	var vv := VistaView.new()
+	vv.name = "EndingVista"
+	vv.custom_minimum_size = Vector2(0, 158.0)
+	vv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vv.set_scene(3 if _is_winter() else 5, _hc(), false, "plate", _is_winter())
+	vb.add_child(vv)
+	var copy_lbl := _make_label(ending_copy, 14, "regular", Palette.text(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true)
+	copy_lbl.name = "EndingCopy"
+	vb.add_child(copy_lbl)
+	for ln in ending_lines:
 		vb.add_child(_make_label(str(ln), 11, "italic", Palette.muted(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
-	vb.add_child(_make_label("36 SECTIONS  ·  %d/12 CAIRNS  ·  %d/6 RIDGE PLATES  ·  %d STARS" % [state.cairns.size(), state.plates.size(), state.total_stars()], 10, "semibold", Palette.accent(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
+	var tally: String = "24 SECTIONS  ·  %d/8 CAIRNS  ·  %d/4 PASS PLATES  ·  %d STARS" % [state.winter_cairns.size(), state.winter_plates.size(), state.winter_total_stars()] if _is_winter() else "36 SECTIONS  ·  %d/12 CAIRNS  ·  %d/6 RIDGE PLATES  ·  %d STARS" % [state.cairns.size(), state.plates.size(), state.total_stars()]
+	vb.add_child(_make_label(tally, 10, "semibold", Palette.accent(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
 	var btn := _make_button("RETURN TO TITLE", "primary_small", "EndingReturnButton")
 	btn.pressed.connect(_on_ending_return_pressed)
 	vb.add_child(btn)
@@ -972,21 +1018,21 @@ func _on_plate_continue_pressed() -> void:
 		_open_ending_modal()
 		return
 	var ridge_idx: int = int(_job().get("ridge", 1)) - 1
-	if ridge_idx + 1 < Data.RIDGES.size():
+	if ridge_idx + 1 < _ridge_list().size():
 		_open_ridge_intro_modal(ridge_idx + 1)
 	else:
 		_continue_after_story()
 
 
 func _continue_after_story() -> void:
-	if _mode != "campaign":
+	if _mode != "campaign" and _mode != "winter":
 		_open_mode_result_modal()
 		return
 	var job: Dictionary = _job()
 	var next_index: int = state.puzzle_index + 1
 	if int(job.get("slot", 0)) == 6:
 		var ridge_idx: int = int(job.get("ridge", 1)) - 1
-		if ridge_idx + 1 < Data.RIDGES.size():
+		if ridge_idx + 1 < _ridge_list().size():
 			_open_ridge_intro_modal(ridge_idx + 1)
 			return
 		if bool(_pending_res.get("first_time", false)) and bool(_pending_res.get("campaign_finished", false)):
@@ -994,16 +1040,18 @@ func _continue_after_story() -> void:
 			return
 		_show_title()
 		return
-	if next_index < Data.CAMPAIGN.size():
-		_show_game("campaign", str(Data.CAMPAIGN[next_index]["id"]))
+	var jobs: Array = _job_list()
+	if next_index < jobs.size():
+		_show_game(_mode, str(jobs[next_index]["id"]))
 	else:
 		_show_title()
 
 
 func _on_ridge_start_pressed(ridge_index: int) -> void:
 	_play_sfx("click")
-	var idx: int = clampi(ridge_index * 6, 0, Data.CAMPAIGN.size() - 1)
-	_show_game("campaign", str(Data.CAMPAIGN[idx]["id"]))
+	var jobs: Array = _job_list()
+	var idx: int = clampi(ridge_index * 6, 0, jobs.size() - 1)
+	_show_game(_mode, str(jobs[idx]["id"]))
 
 
 func _on_ending_return_pressed() -> void:
@@ -1138,6 +1186,8 @@ func _open_howto_modal() -> void:
 		"Tap a neighbour to lay a bridge. Tap it again to double the bridge; tap a third time to take both away.",
 		"Every waystone's bridges must add up to its carved number.",
 		"Bridges run straight across a row or column. They cannot cross each other, and no stone may block the line.",
+		"In the Winter Survey, blue sealed spans are already built and locked in place — leave them standing.",
+		"Frostbound waystones wear an ice ring and take single bridges only. A second bridge is not allowed.",
 		"All waystones must form one connected road when you finish.",
 		"Fewer moves earn more stars. HINT rings a useful pair, UNDO steps back, RESET clears the board.",
 		"Every third section restores a cairn. Finishing a ridge hangs its illustrated plate in the Field Atlas.",
@@ -1169,6 +1219,7 @@ func _open_album_modal() -> void:
 	vb.add_child(_make_label("%d / 36 SECTIONS  ·  %d / 12 CAIRNS  ·  %d / 6 PLATES  ·  %d / 8 MEDALLIONS" % [state.completed_jobs.size(), state.cairns.size(), state.plates.size(), state.medallions.size()], 10, "semibold", Palette.highlight(_hc())))
 	var stats2 := _make_label("%d STARS OF %d" % [state.total_stars(), state.max_stars()], 10, "semibold", Palette.muted(_hc()))
 	vb.add_child(stats2)
+	vb.add_child(_make_label("WINTER SURVEY  ·  %d / 24 SECTIONS  ·  %d / 8 CAIRNS  ·  %d / 4 PASS PLATES  ·  %d STARS" % [state.winter_completed.size(), state.winter_cairns.size(), state.winter_plates.size(), state.winter_total_stars()], 10, "semibold", Palette.highlight(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
 
 	var cairn_title := _make_label("CAIRN POSTCARDS", 11, "bold", Palette.text(_hc()), HORIZONTAL_ALIGNMENT_LEFT)
 	vb.add_child(cairn_title)
@@ -1197,6 +1248,33 @@ func _open_album_modal() -> void:
 		cvb.add_child(_make_label(str(cairn["name"]) if unlocked else "Undiscovered cairn", 10, "bold", Palette.text(_hc()) if unlocked else Palette.muted(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
 		cvb.add_child(_make_label("CAIRN %d" % (i + 1) if unlocked else "—", 8, "semibold", Palette.highlight(_hc()) if unlocked else Palette.muted(_hc())))
 
+	var wc_title := _make_label("WINTER CAIRN POSTCARDS", 11, "bold", Palette.text(_hc()), HORIZONTAL_ALIGNMENT_LEFT)
+	vb.add_child(wc_title)
+	var wcg := GridContainer.new()
+	wcg.name = "AlbumWinterCairns"
+	wcg.columns = 2
+	wcg.add_theme_constant_override("h_separation", _gap(7))
+	wcg.add_theme_constant_override("v_separation", _gap(7))
+	wcg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_child(wcg)
+	for wi in range(Data.WINTER_CAIRNS.size()):
+		var wcairn: Dictionary = Data.WINTER_CAIRNS[wi]
+		var wunlocked: bool = state.winter_cairns.has(str(wcairn["id"]))
+		var wcard := PanelContainer.new()
+		wcard.add_theme_stylebox_override("panel", _sb(Palette.panel_alt(_hc()), Palette.line(_hc()), 10, 1, 6, 6))
+		wcard.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		wcg.add_child(wcard)
+		var wcvb := VBoxContainer.new()
+		wcvb.add_theme_constant_override("separation", 3)
+		wcard.add_child(wcvb)
+		var wvv := VistaView.new()
+		wvv.custom_minimum_size = Vector2(0, 70.0)
+		wvv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		wvv.set_scene(wi, _hc(), not wunlocked, "cairn", true)
+		wcvb.add_child(wvv)
+		wcvb.add_child(_make_label(str(wcairn["name"]) if wunlocked else "Undiscovered winter cairn", 10, "bold", Palette.text(_hc()) if wunlocked else Palette.muted(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
+		wcvb.add_child(_make_label("WINTER CAIRN %d" % (wi + 1) if wunlocked else "—", 8, "semibold", Palette.highlight(_hc()) if wunlocked else Palette.muted(_hc())))
+
 	var plate_title := _make_label("RIDGE PLATES", 11, "bold", Palette.text(_hc()), HORIZONTAL_ALIGNMENT_LEFT)
 	vb.add_child(plate_title)
 	var pg := GridContainer.new()
@@ -1223,6 +1301,33 @@ func _open_album_modal() -> void:
 		pvb.add_child(vv2)
 		pvb.add_child(_make_label(str(ridge["plate"]) if unlocked2 else "Undiscovered plate", 10, "bold", Palette.text(_hc()) if unlocked2 else Palette.muted(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
 		pvb.add_child(_make_label(str(ridge["name"]).to_upper() if unlocked2 else "—", 8, "semibold", Palette.highlight(_hc()) if unlocked2 else Palette.muted(_hc())))
+
+	var wp_title := _make_label("WINTER PASS PLATES", 11, "bold", Palette.text(_hc()), HORIZONTAL_ALIGNMENT_LEFT)
+	vb.add_child(wp_title)
+	var wpg := GridContainer.new()
+	wpg.name = "AlbumWinterPlates"
+	wpg.columns = 2
+	wpg.add_theme_constant_override("h_separation", _gap(7))
+	wpg.add_theme_constant_override("v_separation", _gap(7))
+	wpg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_child(wpg)
+	for wi2 in range(Data.WINTER_RIDGES.size()):
+		var wridge: Dictionary = Data.WINTER_RIDGES[wi2]
+		var wunlocked2: bool = state.winter_plates.has(str(wi2 + 1))
+		var wcard2 := PanelContainer.new()
+		wcard2.add_theme_stylebox_override("panel", _sb(Palette.panel_alt(_hc()), Palette.line(_hc()), 10, 1, 6, 6))
+		wcard2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		wpg.add_child(wcard2)
+		var wpvb := VBoxContainer.new()
+		wpvb.add_theme_constant_override("separation", 3)
+		wcard2.add_child(wpvb)
+		var wvv2 := VistaView.new()
+		wvv2.custom_minimum_size = Vector2(0, 70.0)
+		wvv2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		wvv2.set_scene(wi2, _hc(), not wunlocked2, "plate", true)
+		wpvb.add_child(wvv2)
+		wpvb.add_child(_make_label(str(wridge["plate"]) if wunlocked2 else "Undiscovered pass plate", 10, "bold", Palette.text(_hc()) if wunlocked2 else Palette.muted(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true))
+		wpvb.add_child(_make_label(str(wridge["name"]).to_upper() if wunlocked2 else "—", 8, "semibold", Palette.highlight(_hc()) if wunlocked2 else Palette.muted(_hc())))
 
 	var med_title := _make_label("WEEKLY MEDALLIONS", 11, "bold", Palette.text(_hc()), HORIZONTAL_ALIGNMENT_LEFT)
 	vb.add_child(med_title)
@@ -1280,7 +1385,7 @@ func _open_settings_modal() -> void:
 	reset_btn.add_theme_color_override("font_pressed_color", Palette.accent(_hc()))
 	reset_btn.pressed.connect(_on_reset_progress_pressed)
 	vb.add_child(reset_btn)
-	var reset_note := _make_label("Clears sections, cairns, ridge plates, daily marks and weekly medallions. Keeps your preferences.", 10, "italic", Palette.muted(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true)
+	var reset_note := _make_label("Clears both surveys, cairns, ridge and pass plates, daily marks and weekly medallions. Keeps your preferences.", 10, "italic", Palette.muted(_hc()), HORIZONTAL_ALIGNMENT_CENTER, true)
 	vb.add_child(reset_note)
 	var close_btn := _make_button("CLOSE", "primary_small", "SettingsCloseButton")
 	close_btn.pressed.connect(_on_modal_close_pressed)

@@ -57,7 +57,13 @@ const ROLE_BY_NAME := {
  "Sana": "Herbalist",
  "Old Tarn": "Shepherd",
  "Mote": "Ridge Fox",
- "The Quiet Keeper": "Skyroot Keeper"
+ "The Quiet Keeper": "Skyroot Keeper",
+ "Nell Frost": "Winter Cartographer",
+ "Orin Vale": "Lantern Keeper",
+ "Mara Sledge": "Mountain Guide",
+ "Brother Ansel": "Snow Bell Ringer",
+ "Tamsin Reed": "Ice Surveyor",
+ "The Long-Night Keeper": "Keeper of Aurora Pass"
 }
 
 const CAIRNS := [
@@ -8879,4 +8885,4567 @@ const MEDALLION_NAMES := [
  "Wind Plank",
  "Far Ridge",
  "Sky Bridge"
+]
+
+
+const WINTER_RIDGES := [
+ {
+  "name": "Frostgate Pass",
+  "tag": "Where the winter road begins",
+  "blurb": "The old survey road climbs into blue snow. Frost has sealed the first spans, and every lantern burns low.",
+  "plate": "Frostgate Lantern",
+  "plate_text": "A single lantern hangs above the pass, its amber glow warm against the endless white. The winter survey starts here."
+ },
+ {
+  "name": "Glasswater Pass",
+  "tag": "Black ice and quiet water",
+  "blurb": "Dark tarns lie under a skin of ice. Every stone wears a crown of frost, and the crossings ring like glass.",
+  "plate": "Glasswater Crossing",
+  "plate_text": "The tarn holds the whole sky in its black glass. For a moment the bridge you built seems to float between two nights."
+ },
+ {
+  "name": "Whitebell Pass",
+  "tag": "The bell that rings in snow",
+  "blurb": "A white bell tower stands waist-deep in drift. Wind carries its note across the empty northern ridge.",
+  "plate": "Whitebell in Snow",
+  "plate_text": "Snow falls through the open belfry and settles on the iron tongue. Still the bell rings, soft and certain, for anyone still walking."
+ },
+ {
+  "name": "Aurora Pass",
+  "tag": "Above the long night",
+  "blurb": "The last pass opens beneath a green river of light. Here the winter road meets the top of the world.",
+  "plate": "Aurora Span",
+  "plate_text": "Green fire crosses the sky from horizon to horizon. Under it, your bridges hold their small and steady light."
+ }
+]
+
+const WINTER_CAIRNS := [
+ {
+  "id": "wc1",
+  "ridge": 1,
+  "name": "Frostgate Marker",
+  "text": "A tall marker stone glazed in blue ice. Beneath the frost, an old surveyor's arrow points up the pass."
+ },
+ {
+  "id": "wc2",
+  "ridge": 1,
+  "name": "Hollow Pine Cairn",
+  "text": "A cairn tucked inside a hollow pine, its stones packed with snow. Someone has left a lantern wick and a dry match."
+ },
+ {
+  "id": "wc3",
+  "ridge": 2,
+  "name": "Glasswater Cist",
+  "text": "A low stone box at the edge of the black tarn. Its lid is frozen shut, but the carved bridge on top is clear."
+ },
+ {
+  "id": "wc4",
+  "ridge": 2,
+  "name": "Black Ice Cairn",
+  "text": "A cairn built on the ice itself, ringed by pale cracks that stop at its base. The stones are warm to the touch."
+ },
+ {
+  "id": "wc5",
+  "ridge": 3,
+  "name": "Whitebell Post",
+  "text": "A roadside post wrapped in white cloth, placed where the snow bell can just be heard through the storm."
+ },
+ {
+  "id": "wc6",
+  "ridge": 3,
+  "name": "Sledgers' Cairn",
+  "text": "A broad cairn with a runner groove worn across its top. Generations of sledges have steered by this stone."
+ },
+ {
+  "id": "wc7",
+  "ridge": 4,
+  "name": "Aurora Anchor",
+  "text": "A black stone ring set with iron pins. The green light bends around it, as if the sky were tied here."
+ },
+ {
+  "id": "wc8",
+  "ridge": 4,
+  "name": "The Winter Crown",
+  "text": "The highest cairn of the winter road, capped with clear ice that catches every color of the northern sky."
+ }
+]
+
+const WINTER := [
+ {
+  "id": "win11",
+  "ridge": 1,
+  "slot": 1,
+  "title": "First Frost",
+  "speaker": "Nell Frost",
+  "role": "Winter Cartographer",
+  "intro": "'The first snow hides the old road,' Nell says. 'But frost leaves the waystones bright. Start with the ones already joined.'",
+  "story": "The first bridge clicks into the cold air. Frost glitters along the rails, and the winter road begins to show itself.",
+  "rows": 6,
+  "cols": 6,
+  "islands": [
+   [
+    0,
+    2,
+    1
+   ],
+   [
+    1,
+    2,
+    2
+   ],
+   [
+    2,
+    1,
+    1
+   ],
+   [
+    2,
+    2,
+    4
+   ],
+   [
+    2,
+    4,
+    2
+   ],
+   [
+    4,
+    2,
+    1
+   ],
+   [
+    4,
+    4,
+    2
+   ],
+   [
+    4,
+    5,
+    1
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    1,
+    3,
+    1
+   ],
+   [
+    2,
+    3,
+    1
+   ],
+   [
+    3,
+    4,
+    1
+   ],
+   [
+    3,
+    5,
+    1
+   ],
+   [
+    4,
+    6,
+    1
+   ],
+   [
+    6,
+    7,
+    1
+   ]
+  ],
+  "par": 7,
+  "fixed": [
+   [
+    0,
+    1,
+    1
+   ]
+  ],
+  "frost": [
+   1
+  ],
+  "cairn": -1
+ },
+ {
+  "id": "win12",
+  "ridge": 1,
+  "slot": 2,
+  "title": "The Sealed Span",
+  "speaker": "Orin Vale",
+  "role": "Lantern Keeper",
+  "intro": "'Some spans were iced shut before we arrived,' Orin says. 'Leave them be and build around them. They are holding the pass for us.'",
+  "story": "Orin lifts his lantern to the sealed span. Blue light runs along its frozen rails, steady as a promise.",
+  "rows": 6,
+  "cols": 6,
+  "islands": [
+   [
+    1,
+    5,
+    1
+   ],
+   [
+    2,
+    2,
+    3
+   ],
+   [
+    2,
+    5,
+    3
+   ],
+   [
+    3,
+    2,
+    3
+   ],
+   [
+    3,
+    3,
+    1
+   ],
+   [
+    5,
+    0,
+    1
+   ],
+   [
+    5,
+    1,
+    2
+   ],
+   [
+    5,
+    2,
+    3
+   ],
+   [
+    5,
+    5,
+    1
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    2,
+    1
+   ],
+   [
+    1,
+    2,
+    2
+   ],
+   [
+    1,
+    3,
+    1
+   ],
+   [
+    3,
+    4,
+    1
+   ],
+   [
+    3,
+    7,
+    1
+   ],
+   [
+    5,
+    6,
+    1
+   ],
+   [
+    6,
+    7,
+    1
+   ],
+   [
+    7,
+    8,
+    1
+   ]
+  ],
+  "par": 9,
+  "fixed": [
+   [
+    3,
+    4,
+    1
+   ]
+  ],
+  "frost": [
+   6
+  ],
+  "cairn": -1
+ },
+ {
+  "id": "win13",
+  "ridge": 1,
+  "slot": 3,
+  "title": "Frostgate Marker",
+  "speaker": "Nell Frost",
+  "role": "Winter Cartographer",
+  "intro": "'The marker is close — I can see the spiral under the rime. Give the frozen stones only single bridges; they cannot bear a double load.'",
+  "story": "The last single bridge settles into place. A tall marker stone glows through the ice, and Nell adds its spiral to the winter map.",
+  "rows": 6,
+  "cols": 6,
+  "islands": [
+   [
+    0,
+    0,
+    2
+   ],
+   [
+    0,
+    5,
+    2
+   ],
+   [
+    1,
+    1,
+    2
+   ],
+   [
+    1,
+    3,
+    2
+   ],
+   [
+    1,
+    5,
+    2
+   ],
+   [
+    2,
+    0,
+    3
+   ],
+   [
+    2,
+    1,
+    4
+   ],
+   [
+    2,
+    5,
+    2
+   ],
+   [
+    4,
+    4,
+    1
+   ],
+   [
+    4,
+    5,
+    2
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    0,
+    5,
+    1
+   ],
+   [
+    1,
+    4,
+    1
+   ],
+   [
+    2,
+    3,
+    1
+   ],
+   [
+    2,
+    6,
+    1
+   ],
+   [
+    3,
+    4,
+    1
+   ],
+   [
+    5,
+    6,
+    2
+   ],
+   [
+    6,
+    7,
+    1
+   ],
+   [
+    7,
+    9,
+    1
+   ],
+   [
+    8,
+    9,
+    1
+   ]
+  ],
+  "par": 11,
+  "fixed": [
+   [
+    0,
+    1,
+    1
+   ]
+  ],
+  "frost": [
+   4
+  ],
+  "cairn": 0
+ },
+ {
+  "id": "win14",
+  "ridge": 1,
+  "slot": 4,
+  "title": "Snow on the Rails",
+  "speaker": "Mara Sledge",
+  "role": "Mountain Guide",
+  "intro": "'Fresh snow or not, the line has to hold,' Mara says. 'Watch the frostbound stones. One rail each is all they will take.'",
+  "story": "Mara stamps the snow from her boots and nods. The bridges hold firm, bright rails against the white.",
+  "rows": 6,
+  "cols": 6,
+  "islands": [
+   [
+    0,
+    0,
+    3
+   ],
+   [
+    0,
+    3,
+    3
+   ],
+   [
+    1,
+    0,
+    3
+   ],
+   [
+    1,
+    1,
+    2
+   ],
+   [
+    2,
+    1,
+    2
+   ],
+   [
+    3,
+    1,
+    2
+   ],
+   [
+    3,
+    3,
+    3
+   ],
+   [
+    3,
+    5,
+    2
+   ],
+   [
+    4,
+    0,
+    1
+   ],
+   [
+    5,
+    5,
+    1
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    2
+   ],
+   [
+    0,
+    2,
+    1
+   ],
+   [
+    1,
+    6,
+    1
+   ],
+   [
+    2,
+    3,
+    1
+   ],
+   [
+    2,
+    8,
+    1
+   ],
+   [
+    3,
+    4,
+    1
+   ],
+   [
+    4,
+    5,
+    1
+   ],
+   [
+    5,
+    6,
+    1
+   ],
+   [
+    6,
+    7,
+    1
+   ],
+   [
+    7,
+    9,
+    1
+   ]
+  ],
+  "par": 11,
+  "fixed": [
+   [
+    2,
+    8,
+    1
+   ]
+  ],
+  "frost": [
+   8
+  ],
+  "cairn": -1
+ },
+ {
+  "id": "win15",
+  "ridge": 1,
+  "slot": 5,
+  "title": "The Lantern Line",
+  "speaker": "Orin Vale",
+  "role": "Lantern Keeper",
+  "intro": "'Every lit post is a bridge someone trusted,' Orin says. 'Keep the numbers true and the lamps will do the rest.'",
+  "story": "One by one the lantern posts answer the finished spans. A warm line of light climbs toward the top of Frostgate.",
+  "rows": 6,
+  "cols": 6,
+  "islands": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    0,
+    3,
+    1
+   ],
+   [
+    0,
+    4,
+    2
+   ],
+   [
+    2,
+    0,
+    2
+   ],
+   [
+    2,
+    1,
+    3
+   ],
+   [
+    3,
+    0,
+    2
+   ],
+   [
+    3,
+    1,
+    3
+   ],
+   [
+    3,
+    2,
+    4
+   ],
+   [
+    3,
+    3,
+    2
+   ],
+   [
+    5,
+    2,
+    2
+   ],
+   [
+    5,
+    4,
+    2
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    4,
+    1
+   ],
+   [
+    1,
+    2,
+    1
+   ],
+   [
+    2,
+    10,
+    1
+   ],
+   [
+    3,
+    4,
+    1
+   ],
+   [
+    3,
+    5,
+    1
+   ],
+   [
+    4,
+    6,
+    1
+   ],
+   [
+    5,
+    6,
+    1
+   ],
+   [
+    6,
+    7,
+    1
+   ],
+   [
+    7,
+    8,
+    2
+   ],
+   [
+    7,
+    9,
+    1
+   ],
+   [
+    9,
+    10,
+    1
+   ]
+  ],
+  "par": 12,
+  "fixed": [
+   [
+    4,
+    6,
+    1
+   ]
+  ],
+  "frost": [
+   0
+  ],
+  "cairn": -1
+ },
+ {
+  "id": "win16",
+  "ridge": 1,
+  "slot": 6,
+  "title": "Frostgate Lantern",
+  "speaker": "Nell Frost",
+  "role": "Winter Cartographer",
+  "intro": "'This is the pass lantern,' Nell says. 'Finish the road and it will burn all winter. Let us see the whole ridge from here.'",
+  "story": "The Frostgate Lantern catches above the sealed spans, throwing amber light across the snow. The way to Glasswater is open.",
+  "rows": 6,
+  "cols": 6,
+  "islands": [
+   [
+    0,
+    1,
+    2
+   ],
+   [
+    0,
+    3,
+    3
+   ],
+   [
+    2,
+    3,
+    2
+   ],
+   [
+    2,
+    5,
+    2
+   ],
+   [
+    3,
+    3,
+    2
+   ],
+   [
+    3,
+    4,
+    1
+   ],
+   [
+    4,
+    3,
+    2
+   ],
+   [
+    4,
+    4,
+    2
+   ],
+   [
+    5,
+    2,
+    1
+   ],
+   [
+    5,
+    4,
+    3
+   ],
+   [
+    5,
+    5,
+    2
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    2
+   ],
+   [
+    1,
+    2,
+    1
+   ],
+   [
+    2,
+    3,
+    1
+   ],
+   [
+    3,
+    10,
+    1
+   ],
+   [
+    4,
+    5,
+    1
+   ],
+   [
+    4,
+    6,
+    1
+   ],
+   [
+    6,
+    7,
+    1
+   ],
+   [
+    7,
+    9,
+    1
+   ],
+   [
+    8,
+    9,
+    1
+   ],
+   [
+    9,
+    10,
+    1
+   ]
+  ],
+  "par": 11,
+  "fixed": [
+   [
+    4,
+    6,
+    1
+   ]
+  ],
+  "frost": [
+   2
+  ],
+  "cairn": 1
+ },
+ {
+  "id": "win21",
+  "ridge": 2,
+  "slot": 1,
+  "title": "Black Water",
+  "speaker": "Tamsin Reed",
+  "role": "Ice Surveyor",
+  "intro": "'Glasswater never freezes quietly,' Tamsin says. 'It leaves frost on the stones that touch it. Those stones will only take a single bridge.'",
+  "story": "Tamsin kneels beside the black water and reads the ice like a page. The first crossing takes shape under her steady eye.",
+  "rows": 6,
+  "cols": 7,
+  "islands": [
+   [
+    0,
+    3,
+    1
+   ],
+   [
+    0,
+    4,
+    2
+   ],
+   [
+    1,
+    1,
+    1
+   ],
+   [
+    1,
+    2,
+    2
+   ],
+   [
+    1,
+    4,
+    3
+   ],
+   [
+    3,
+    2,
+    1
+   ],
+   [
+    3,
+    4,
+    4
+   ],
+   [
+    3,
+    5,
+    1
+   ],
+   [
+    5,
+    0,
+    2
+   ],
+   [
+    5,
+    4,
+    4
+   ],
+   [
+    5,
+    6,
+    1
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    1,
+    4,
+    1
+   ],
+   [
+    2,
+    3,
+    1
+   ],
+   [
+    3,
+    4,
+    1
+   ],
+   [
+    4,
+    6,
+    1
+   ],
+   [
+    5,
+    6,
+    1
+   ],
+   [
+    6,
+    7,
+    1
+   ],
+   [
+    6,
+    9,
+    1
+   ],
+   [
+    8,
+    9,
+    2
+   ],
+   [
+    9,
+    10,
+    1
+   ]
+  ],
+  "par": 11,
+  "fixed": [
+   [
+    8,
+    9,
+    2
+   ]
+  ],
+  "frost": [
+   2
+  ],
+  "cairn": -1
+ },
+ {
+  "id": "win22",
+  "ridge": 2,
+  "slot": 2,
+  "title": "Glass Underfoot",
+  "speaker": "Mara Sledge",
+  "role": "Mountain Guide",
+  "intro": "'Step where the ice is clear,' Mara says. 'Build where the numbers are clear. The rest is just patience.'",
+  "story": "The bridge rings softly under Mara's boot. Thin cracks spread across the tarn and stop at the waystone's base.",
+  "rows": 6,
+  "cols": 7,
+  "islands": [
+   [
+    0,
+    0,
+    2
+   ],
+   [
+    0,
+    2,
+    2
+   ],
+   [
+    0,
+    4,
+    2
+   ],
+   [
+    0,
+    6,
+    2
+   ],
+   [
+    1,
+    0,
+    3
+   ],
+   [
+    1,
+    1,
+    2
+   ],
+   [
+    1,
+    3,
+    2
+   ],
+   [
+    1,
+    5,
+    2
+   ],
+   [
+    3,
+    0,
+    3
+   ],
+   [
+    3,
+    6,
+    1
+   ],
+   [
+    4,
+    0,
+    3
+   ],
+   [
+    4,
+    5,
+    2
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    0,
+    4,
+    1
+   ],
+   [
+    1,
+    2,
+    1
+   ],
+   [
+    2,
+    3,
+    1
+   ],
+   [
+    3,
+    9,
+    1
+   ],
+   [
+    4,
+    5,
+    1
+   ],
+   [
+    4,
+    8,
+    1
+   ],
+   [
+    5,
+    6,
+    1
+   ],
+   [
+    6,
+    7,
+    1
+   ],
+   [
+    7,
+    11,
+    1
+   ],
+   [
+    8,
+    10,
+    2
+   ],
+   [
+    10,
+    11,
+    1
+   ]
+  ],
+  "par": 13,
+  "fixed": [
+   [
+    3,
+    9,
+    1
+   ]
+  ],
+  "frost": [
+   3,
+   9
+  ],
+  "cairn": -1
+ },
+ {
+  "id": "win23",
+  "ridge": 2,
+  "slot": 3,
+  "title": "Glasswater Cist",
+  "speaker": "Tamsin Reed",
+  "role": "Ice Surveyor",
+  "intro": "'There is a stone box under this ice,' Tamsin says. 'The old surveyors used them to store their notes. Finish the ring and we can free it.'",
+  "story": "The ice splits clean along the finished spans. Inside the cist, a waxed notebook shows a bridge drawn in careful ink.",
+  "rows": 7,
+  "cols": 7,
+  "islands": [
+   [
+    1,
+    0,
+    3
+   ],
+   [
+    1,
+    1,
+    4
+   ],
+   [
+    1,
+    5,
+    2
+   ],
+   [
+    1,
+    6,
+    1
+   ],
+   [
+    2,
+    0,
+    3
+   ],
+   [
+    2,
+    1,
+    4
+   ],
+   [
+    2,
+    3,
+    1
+   ],
+   [
+    3,
+    5,
+    3
+   ],
+   [
+    3,
+    6,
+    2
+   ],
+   [
+    4,
+    1,
+    2
+   ],
+   [
+    4,
+    5,
+    1
+   ],
+   [
+    5,
+    1,
+    1
+   ],
+   [
+    6,
+    0,
+    1
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    2
+   ],
+   [
+    0,
+    4,
+    1
+   ],
+   [
+    1,
+    2,
+    1
+   ],
+   [
+    1,
+    5,
+    1
+   ],
+   [
+    2,
+    7,
+    1
+   ],
+   [
+    3,
+    8,
+    1
+   ],
+   [
+    4,
+    5,
+    1
+   ],
+   [
+    4,
+    12,
+    1
+   ],
+   [
+    5,
+    6,
+    1
+   ],
+   [
+    5,
+    9,
+    1
+   ],
+   [
+    7,
+    8,
+    1
+   ],
+   [
+    7,
+    10,
+    1
+   ],
+   [
+    9,
+    11,
+    1
+   ]
+  ],
+  "par": 14,
+  "fixed": [
+   [
+    5,
+    9,
+    1
+   ]
+  ],
+  "frost": [
+   4,
+   10
+  ],
+  "cairn": 2
+ },
+ {
+  "id": "win24",
+  "ridge": 2,
+  "slot": 4,
+  "title": "The Still Pool",
+  "speaker": "Nell Frost",
+  "role": "Winter Cartographer",
+  "intro": "'Look down before you build,' Nell says. 'The pool shows the answer upside down, if you know how to read a bridge.'",
+  "story": "The still pool holds the reflection of every rail. For a heartbeat the whole road looks complete beneath the ice.",
+  "rows": 7,
+  "cols": 7,
+  "islands": [
+   [
+    0,
+    0,
+    2
+   ],
+   [
+    0,
+    5,
+    2
+   ],
+   [
+    1,
+    0,
+    3
+   ],
+   [
+    1,
+    2,
+    2
+   ],
+   [
+    1,
+    4,
+    2
+   ],
+   [
+    1,
+    5,
+    3
+   ],
+   [
+    2,
+    1,
+    2
+   ],
+   [
+    2,
+    3,
+    1
+   ],
+   [
+    4,
+    1,
+    2
+   ],
+   [
+    4,
+    2,
+    3
+   ],
+   [
+    4,
+    5,
+    2
+   ],
+   [
+    6,
+    0,
+    3
+   ],
+   [
+    6,
+    2,
+    4
+   ],
+   [
+    6,
+    6,
+    1
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    0,
+    2,
+    1
+   ],
+   [
+    1,
+    5,
+    1
+   ],
+   [
+    2,
+    3,
+    1
+   ],
+   [
+    2,
+    11,
+    1
+   ],
+   [
+    3,
+    4,
+    1
+   ],
+   [
+    4,
+    5,
+    1
+   ],
+   [
+    5,
+    10,
+    1
+   ],
+   [
+    6,
+    7,
+    1
+   ],
+   [
+    6,
+    8,
+    1
+   ],
+   [
+    8,
+    9,
+    1
+   ],
+   [
+    9,
+    10,
+    1
+   ],
+   [
+    9,
+    12,
+    1
+   ],
+   [
+    11,
+    12,
+    2
+   ],
+   [
+    12,
+    13,
+    1
+   ]
+  ],
+  "par": 16,
+  "fixed": [
+   [
+    6,
+    7,
+    1
+   ]
+  ],
+  "frost": [
+   7,
+   10
+  ],
+  "cairn": -1
+ },
+ {
+  "id": "win25",
+  "ridge": 2,
+  "slot": 5,
+  "title": "Icebound Numbers",
+  "speaker": "Orin Vale",
+  "role": "Lantern Keeper",
+  "intro": "'The cold makes the numbers hard to see,' Orin says. 'Trust the taps. A bridge laid true will always show.'",
+  "story": "Orin's lantern swings close and the carved numbers flare gold. The last uncertain span locks into place.",
+  "rows": 7,
+  "cols": 7,
+  "islands": [
+   [
+    0,
+    0,
+    3
+   ],
+   [
+    0,
+    3,
+    2
+   ],
+   [
+    2,
+    4,
+    1
+   ],
+   [
+    2,
+    5,
+    2
+   ],
+   [
+    2,
+    6,
+    2
+   ],
+   [
+    3,
+    5,
+    2
+   ],
+   [
+    3,
+    6,
+    3
+   ],
+   [
+    4,
+    0,
+    3
+   ],
+   [
+    4,
+    4,
+    2
+   ],
+   [
+    5,
+    1,
+    1
+   ],
+   [
+    5,
+    3,
+    3
+   ],
+   [
+    5,
+    4,
+    3
+   ],
+   [
+    5,
+    6,
+    2
+   ],
+   [
+    6,
+    0,
+    1
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    0,
+    7,
+    2
+   ],
+   [
+    1,
+    10,
+    1
+   ],
+   [
+    2,
+    8,
+    1
+   ],
+   [
+    3,
+    4,
+    1
+   ],
+   [
+    3,
+    5,
+    1
+   ],
+   [
+    4,
+    6,
+    1
+   ],
+   [
+    5,
+    6,
+    1
+   ],
+   [
+    6,
+    12,
+    1
+   ],
+   [
+    7,
+    13,
+    1
+   ],
+   [
+    8,
+    11,
+    1
+   ],
+   [
+    9,
+    10,
+    1
+   ],
+   [
+    10,
+    11,
+    1
+   ],
+   [
+    11,
+    12,
+    1
+   ]
+  ],
+  "par": 15,
+  "fixed": [
+   [
+    5,
+    6,
+    1
+   ],
+   [
+    7,
+    13,
+    1
+   ]
+  ],
+  "frost": [
+   3,
+   10
+  ],
+  "cairn": -1
+ },
+ {
+  "id": "win26",
+  "ridge": 2,
+  "slot": 6,
+  "title": "Glasswater Crossing",
+  "speaker": "Tamsin Reed",
+  "role": "Ice Surveyor",
+  "intro": "'The full crossing is holding,' Tamsin says. 'I will mark it on the winter chart. Whitebell is not far, but the snow is deep.'",
+  "story": "The Glasswater Crossing gleams over the black tarn, every rail mirrored in the ice. Somewhere north, a bell rings once.",
+  "rows": 7,
+  "cols": 7,
+  "islands": [
+   [
+    0,
+    1,
+    2
+   ],
+   [
+    0,
+    4,
+    2
+   ],
+   [
+    1,
+    1,
+    2
+   ],
+   [
+    1,
+    4,
+    4
+   ],
+   [
+    1,
+    5,
+    1
+   ],
+   [
+    3,
+    3,
+    2
+   ],
+   [
+    3,
+    4,
+    3
+   ],
+   [
+    4,
+    0,
+    3
+   ],
+   [
+    4,
+    2,
+    2
+   ],
+   [
+    5,
+    2,
+    3
+   ],
+   [
+    5,
+    3,
+    3
+   ],
+   [
+    5,
+    4,
+    3
+   ],
+   [
+    5,
+    6,
+    1
+   ],
+   [
+    6,
+    0,
+    3
+   ],
+   [
+    6,
+    2,
+    2
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    0,
+    2,
+    1
+   ],
+   [
+    1,
+    3,
+    1
+   ],
+   [
+    2,
+    3,
+    1
+   ],
+   [
+    3,
+    4,
+    1
+   ],
+   [
+    3,
+    6,
+    1
+   ],
+   [
+    5,
+    6,
+    1
+   ],
+   [
+    5,
+    10,
+    1
+   ],
+   [
+    6,
+    11,
+    1
+   ],
+   [
+    7,
+    8,
+    1
+   ],
+   [
+    7,
+    13,
+    2
+   ],
+   [
+    8,
+    9,
+    1
+   ],
+   [
+    9,
+    10,
+    1
+   ],
+   [
+    9,
+    14,
+    1
+   ],
+   [
+    10,
+    11,
+    1
+   ],
+   [
+    11,
+    12,
+    1
+   ],
+   [
+    13,
+    14,
+    1
+   ]
+  ],
+  "par": 18,
+  "fixed": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    10,
+    11,
+    1
+   ]
+  ],
+  "frost": [
+   2,
+   10
+  ],
+  "cairn": 3
+ },
+ {
+  "id": "win31",
+  "ridge": 3,
+  "slot": 1,
+  "title": "White Bell Morning",
+  "speaker": "Brother Ansel",
+  "role": "Snow Bell Ringer",
+  "intro": "'You heard it too, then,' Brother Ansel says. 'The white bell only rings when a road needs finishing. Shall we answer it?'",
+  "story": "A second note rolls down from the tower, soft through the falling snow. The first bridges rise to meet it.",
+  "rows": 7,
+  "cols": 7,
+  "islands": [
+   [
+    0,
+    5,
+    1
+   ],
+   [
+    1,
+    0,
+    2
+   ],
+   [
+    1,
+    1,
+    3
+   ],
+   [
+    1,
+    2,
+    2
+   ],
+   [
+    2,
+    1,
+    2
+   ],
+   [
+    2,
+    2,
+    3
+   ],
+   [
+    3,
+    1,
+    1
+   ],
+   [
+    4,
+    0,
+    1
+   ],
+   [
+    5,
+    1,
+    3
+   ],
+   [
+    5,
+    2,
+    4
+   ],
+   [
+    5,
+    3,
+    2
+   ],
+   [
+    5,
+    5,
+    4
+   ],
+   [
+    5,
+    6,
+    2
+   ],
+   [
+    6,
+    1,
+    2
+   ],
+   [
+    6,
+    2,
+    2
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    11,
+    1
+   ],
+   [
+    1,
+    2,
+    1
+   ],
+   [
+    1,
+    7,
+    1
+   ],
+   [
+    2,
+    3,
+    1
+   ],
+   [
+    2,
+    4,
+    1
+   ],
+   [
+    3,
+    5,
+    1
+   ],
+   [
+    4,
+    5,
+    1
+   ],
+   [
+    5,
+    9,
+    1
+   ],
+   [
+    6,
+    8,
+    1
+   ],
+   [
+    8,
+    9,
+    1
+   ],
+   [
+    8,
+    13,
+    1
+   ],
+   [
+    9,
+    10,
+    1
+   ],
+   [
+    9,
+    14,
+    1
+   ],
+   [
+    10,
+    11,
+    1
+   ],
+   [
+    11,
+    12,
+    2
+   ],
+   [
+    13,
+    14,
+    1
+   ]
+  ],
+  "par": 17,
+  "fixed": [
+   [
+    9,
+    14,
+    1
+   ]
+  ],
+  "frost": [
+   1,
+   4
+  ],
+  "cairn": -1
+ },
+ {
+  "id": "win32",
+  "ridge": 3,
+  "slot": 2,
+  "title": "The Snowbound Stile",
+  "speaker": "Mara Sledge",
+  "role": "Mountain Guide",
+  "intro": "'The stile is buried past the rails,' Mara says. 'We build above the drifts. Let the numbers guide your feet.'",
+  "story": "Mara clears a path with her boot. Beyond the snowbound stile, the white bell tower stands clear against the sky.",
+  "rows": 7,
+  "cols": 8,
+  "islands": [
+   [
+    0,
+    2,
+    1
+   ],
+   [
+    0,
+    4,
+    2
+   ],
+   [
+    0,
+    5,
+    2
+   ],
+   [
+    1,
+    0,
+    2
+   ],
+   [
+    1,
+    2,
+    4
+   ],
+   [
+    1,
+    3,
+    2
+   ],
+   [
+    1,
+    4,
+    2
+   ],
+   [
+    2,
+    0,
+    2
+   ],
+   [
+    2,
+    7,
+    1
+   ],
+   [
+    3,
+    3,
+    1
+   ],
+   [
+    4,
+    5,
+    2
+   ],
+   [
+    4,
+    6,
+    1
+   ],
+   [
+    5,
+    0,
+    1
+   ],
+   [
+    6,
+    2,
+    2
+   ],
+   [
+    6,
+    3,
+    4
+   ],
+   [
+    6,
+    7,
+    3
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    4,
+    1
+   ],
+   [
+    1,
+    2,
+    1
+   ],
+   [
+    1,
+    6,
+    1
+   ],
+   [
+    2,
+    10,
+    1
+   ],
+   [
+    3,
+    4,
+    1
+   ],
+   [
+    3,
+    7,
+    1
+   ],
+   [
+    4,
+    5,
+    1
+   ],
+   [
+    4,
+    13,
+    1
+   ],
+   [
+    5,
+    6,
+    1
+   ],
+   [
+    7,
+    12,
+    1
+   ],
+   [
+    8,
+    15,
+    1
+   ],
+   [
+    9,
+    14,
+    1
+   ],
+   [
+    10,
+    11,
+    1
+   ],
+   [
+    13,
+    14,
+    1
+   ],
+   [
+    14,
+    15,
+    2
+   ]
+  ],
+  "par": 16,
+  "fixed": [
+   [
+    9,
+    14,
+    1
+   ]
+  ],
+  "frost": [
+   3,
+   11
+  ],
+  "cairn": -1
+ },
+ {
+  "id": "win33",
+  "ridge": 3,
+  "slot": 3,
+  "title": "Whitebell Post",
+  "speaker": "Brother Ansel",
+  "role": "Snow Bell Ringer",
+  "intro": "'Each post marks a bell that once rang here,' Ansel says. 'The stones remember the sound. Listen while you build.'",
+  "story": "The post's cloth wraps loosen in the wind. Beneath it, a fresh carving of a bridge catches the snow-light.",
+  "rows": 7,
+  "cols": 8,
+  "islands": [
+   [
+    0,
+    3,
+    2
+   ],
+   [
+    0,
+    4,
+    3
+   ],
+   [
+    0,
+    5,
+    2
+   ],
+   [
+    1,
+    0,
+    2
+   ],
+   [
+    1,
+    1,
+    4
+   ],
+   [
+    1,
+    3,
+    3
+   ],
+   [
+    2,
+    3,
+    2
+   ],
+   [
+    2,
+    4,
+    3
+   ],
+   [
+    2,
+    5,
+    4
+   ],
+   [
+    2,
+    7,
+    2
+   ],
+   [
+    3,
+    1,
+    2
+   ],
+   [
+    4,
+    1,
+    2
+   ],
+   [
+    4,
+    5,
+    3
+   ],
+   [
+    4,
+    7,
+    3
+   ],
+   [
+    5,
+    4,
+    1
+   ],
+   [
+    5,
+    7,
+    2
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    0,
+    5,
+    1
+   ],
+   [
+    1,
+    2,
+    1
+   ],
+   [
+    1,
+    7,
+    1
+   ],
+   [
+    2,
+    8,
+    1
+   ],
+   [
+    3,
+    4,
+    2
+   ],
+   [
+    4,
+    5,
+    1
+   ],
+   [
+    4,
+    10,
+    1
+   ],
+   [
+    5,
+    6,
+    1
+   ],
+   [
+    6,
+    7,
+    1
+   ],
+   [
+    7,
+    8,
+    1
+   ],
+   [
+    8,
+    9,
+    1
+   ],
+   [
+    8,
+    12,
+    1
+   ],
+   [
+    9,
+    13,
+    1
+   ],
+   [
+    10,
+    11,
+    1
+   ],
+   [
+    11,
+    12,
+    1
+   ],
+   [
+    12,
+    13,
+    1
+   ],
+   [
+    13,
+    15,
+    1
+   ],
+   [
+    14,
+    15,
+    1
+   ]
+  ],
+  "par": 20,
+  "fixed": [
+   [
+    7,
+    8,
+    1
+   ],
+   [
+    13,
+    15,
+    1
+   ]
+  ],
+  "frost": [
+   9,
+   11
+  ],
+  "cairn": 4
+ },
+ {
+  "id": "win34",
+  "ridge": 3,
+  "slot": 4,
+  "title": "Frozen Clappers",
+  "speaker": "Orin Vale",
+  "role": "Lantern Keeper",
+  "intro": "'The bell ropes froze solid last night,' Orin says. 'But the old stones still hum. A finished span wakes them.'",
+  "story": "A low hum runs through the frozen rails. High above, a dusting of snow falls from the bell's iron tongue.",
+  "rows": 8,
+  "cols": 8,
+  "islands": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    0,
+    3,
+    2
+   ],
+   [
+    1,
+    0,
+    2
+   ],
+   [
+    1,
+    3,
+    3
+   ],
+   [
+    2,
+    7,
+    1
+   ],
+   [
+    3,
+    2,
+    1
+   ],
+   [
+    3,
+    3,
+    2
+   ],
+   [
+    3,
+    4,
+    3
+   ],
+   [
+    4,
+    2,
+    2
+   ],
+   [
+    4,
+    4,
+    5
+   ],
+   [
+    4,
+    5,
+    1
+   ],
+   [
+    5,
+    0,
+    2
+   ],
+   [
+    5,
+    4,
+    3
+   ],
+   [
+    5,
+    6,
+    3
+   ],
+   [
+    5,
+    7,
+    3
+   ],
+   [
+    7,
+    3,
+    1
+   ],
+   [
+    7,
+    6,
+    3
+   ],
+   [
+    7,
+    7,
+    2
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    1,
+    3,
+    1
+   ],
+   [
+    2,
+    3,
+    1
+   ],
+   [
+    2,
+    11,
+    1
+   ],
+   [
+    3,
+    6,
+    1
+   ],
+   [
+    4,
+    14,
+    1
+   ],
+   [
+    5,
+    8,
+    1
+   ],
+   [
+    6,
+    7,
+    1
+   ],
+   [
+    7,
+    9,
+    2
+   ],
+   [
+    8,
+    9,
+    1
+   ],
+   [
+    9,
+    10,
+    1
+   ],
+   [
+    9,
+    12,
+    1
+   ],
+   [
+    11,
+    12,
+    1
+   ],
+   [
+    12,
+    13,
+    1
+   ],
+   [
+    13,
+    14,
+    1
+   ],
+   [
+    13,
+    16,
+    1
+   ],
+   [
+    14,
+    17,
+    1
+   ],
+   [
+    15,
+    16,
+    1
+   ],
+   [
+    16,
+    17,
+    1
+   ]
+  ],
+  "par": 20,
+  "fixed": [
+   [
+    1,
+    3,
+    1
+   ],
+   [
+    9,
+    10,
+    1
+   ]
+  ],
+  "frost": [
+   3,
+   4
+  ],
+  "cairn": -1
+ },
+ {
+  "id": "win35",
+  "ridge": 3,
+  "slot": 5,
+  "title": "Sledgers' Track",
+  "speaker": "Mara Sledge",
+  "role": "Mountain Guide",
+  "intro": "'The sledgers kept this track open every winter,' Mara says. 'Their cairn is just beyond the last rise. One more span.'",
+  "story": "The final bridge slides home with a clean ring. A wide cairn appears at the edge of the drift, its runner groove filled with fresh snow.",
+  "rows": 8,
+  "cols": 8,
+  "islands": [
+   [
+    0,
+    1,
+    2
+   ],
+   [
+    0,
+    4,
+    2
+   ],
+   [
+    1,
+    4,
+    2
+   ],
+   [
+    2,
+    1,
+    2
+   ],
+   [
+    2,
+    6,
+    1
+   ],
+   [
+    3,
+    3,
+    1
+   ],
+   [
+    4,
+    1,
+    3
+   ],
+   [
+    4,
+    3,
+    3
+   ],
+   [
+    4,
+    4,
+    2
+   ],
+   [
+    5,
+    1,
+    2
+   ],
+   [
+    5,
+    6,
+    3
+   ],
+   [
+    5,
+    7,
+    2
+   ],
+   [
+    6,
+    0,
+    1
+   ],
+   [
+    6,
+    4,
+    2
+   ],
+   [
+    6,
+    5,
+    2
+   ],
+   [
+    7,
+    1,
+    1
+   ],
+   [
+    7,
+    4,
+    2
+   ],
+   [
+    7,
+    5,
+    4
+   ],
+   [
+    7,
+    7,
+    3
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    0,
+    3,
+    1
+   ],
+   [
+    1,
+    2,
+    1
+   ],
+   [
+    2,
+    8,
+    1
+   ],
+   [
+    3,
+    6,
+    1
+   ],
+   [
+    4,
+    10,
+    1
+   ],
+   [
+    5,
+    7,
+    1
+   ],
+   [
+    6,
+    7,
+    1
+   ],
+   [
+    6,
+    9,
+    1
+   ],
+   [
+    7,
+    8,
+    1
+   ],
+   [
+    9,
+    10,
+    1
+   ],
+   [
+    10,
+    11,
+    1
+   ],
+   [
+    11,
+    18,
+    1
+   ],
+   [
+    12,
+    13,
+    1
+   ],
+   [
+    13,
+    14,
+    1
+   ],
+   [
+    14,
+    17,
+    1
+   ],
+   [
+    15,
+    16,
+    1
+   ],
+   [
+    16,
+    17,
+    1
+   ],
+   [
+    17,
+    18,
+    2
+   ]
+  ],
+  "par": 20,
+  "fixed": [
+   [
+    1,
+    2,
+    1
+   ],
+   [
+    11,
+    18,
+    1
+   ]
+  ],
+  "frost": [
+   1,
+   13
+  ],
+  "cairn": -1
+ },
+ {
+  "id": "win36",
+  "ridge": 3,
+  "slot": 6,
+  "title": "Whitebell in Snow",
+  "speaker": "Brother Ansel",
+  "role": "Snow Bell Ringer",
+  "intro": "'One full round for the pass,' Ansel says. 'Let the bell speak, and the storm will carry its voice up to Aurora.'",
+  "story": "The white bell swings in the snowy belfry. Its note rolls over the pass, clear and high, and the cloud above begins to thin.",
+  "rows": 8,
+  "cols": 8,
+  "islands": [
+   [
+    0,
+    0,
+    2
+   ],
+   [
+    0,
+    1,
+    2
+   ],
+   [
+    0,
+    5,
+    2
+   ],
+   [
+    0,
+    7,
+    2
+   ],
+   [
+    2,
+    0,
+    3
+   ],
+   [
+    2,
+    3,
+    3
+   ],
+   [
+    2,
+    5,
+    2
+   ],
+   [
+    3,
+    0,
+    3
+   ],
+   [
+    3,
+    1,
+    3
+   ],
+   [
+    3,
+    2,
+    2
+   ],
+   [
+    3,
+    4,
+    1
+   ],
+   [
+    4,
+    1,
+    1
+   ],
+   [
+    4,
+    3,
+    4
+   ],
+   [
+    4,
+    4,
+    2
+   ],
+   [
+    5,
+    0,
+    1
+   ],
+   [
+    5,
+    3,
+    3
+   ],
+   [
+    5,
+    5,
+    2
+   ],
+   [
+    6,
+    7,
+    1
+   ],
+   [
+    7,
+    2,
+    1
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    0,
+    4,
+    1
+   ],
+   [
+    1,
+    2,
+    1
+   ],
+   [
+    2,
+    3,
+    1
+   ],
+   [
+    3,
+    17,
+    1
+   ],
+   [
+    4,
+    5,
+    1
+   ],
+   [
+    4,
+    7,
+    1
+   ],
+   [
+    5,
+    6,
+    1
+   ],
+   [
+    5,
+    12,
+    1
+   ],
+   [
+    6,
+    16,
+    1
+   ],
+   [
+    7,
+    8,
+    1
+   ],
+   [
+    7,
+    14,
+    1
+   ],
+   [
+    8,
+    9,
+    1
+   ],
+   [
+    8,
+    11,
+    1
+   ],
+   [
+    9,
+    18,
+    1
+   ],
+   [
+    10,
+    13,
+    1
+   ],
+   [
+    12,
+    13,
+    1
+   ],
+   [
+    12,
+    15,
+    2
+   ],
+   [
+    15,
+    16,
+    1
+   ]
+  ],
+  "par": 20,
+  "fixed": [
+   [
+    7,
+    14,
+    1
+   ],
+   [
+    15,
+    16,
+    1
+   ]
+  ],
+  "frost": [
+   8,
+   18
+  ],
+  "cairn": 5
+ },
+ {
+  "id": "win41",
+  "ridge": 4,
+  "slot": 1,
+  "title": "Above the Long Night",
+  "speaker": "The Long-Night Keeper",
+  "role": "Keeper of Aurora Pass",
+  "intro": "'Few come this far in winter,' the Keeper says. 'The frost here is ancient. It will test every bridge you lay.'",
+  "story": "The Keeper's hood turns toward the horizon. Above the last pass, a thin green ribbon of light begins to move.",
+  "rows": 8,
+  "cols": 8,
+  "islands": [
+   [
+    0,
+    5,
+    1
+   ],
+   [
+    0,
+    7,
+    2
+   ],
+   [
+    1,
+    1,
+    2
+   ],
+   [
+    1,
+    3,
+    2
+   ],
+   [
+    2,
+    1,
+    1
+   ],
+   [
+    2,
+    7,
+    2
+   ],
+   [
+    3,
+    6,
+    1
+   ],
+   [
+    4,
+    0,
+    2
+   ],
+   [
+    4,
+    3,
+    4
+   ],
+   [
+    4,
+    6,
+    4
+   ],
+   [
+    4,
+    7,
+    4
+   ],
+   [
+    5,
+    3,
+    2
+   ],
+   [
+    5,
+    4,
+    2
+   ],
+   [
+    5,
+    7,
+    3
+   ],
+   [
+    6,
+    0,
+    2
+   ],
+   [
+    6,
+    1,
+    2
+   ],
+   [
+    6,
+    5,
+    3
+   ],
+   [
+    6,
+    6,
+    2
+   ],
+   [
+    6,
+    7,
+    2
+   ],
+   [
+    7,
+    5,
+    1
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    1,
+    5,
+    1
+   ],
+   [
+    2,
+    3,
+    1
+   ],
+   [
+    2,
+    4,
+    1
+   ],
+   [
+    3,
+    8,
+    1
+   ],
+   [
+    5,
+    10,
+    1
+   ],
+   [
+    6,
+    9,
+    1
+   ],
+   [
+    7,
+    8,
+    1
+   ],
+   [
+    7,
+    14,
+    1
+   ],
+   [
+    8,
+    9,
+    1
+   ],
+   [
+    8,
+    11,
+    1
+   ],
+   [
+    9,
+    10,
+    2
+   ],
+   [
+    10,
+    13,
+    1
+   ],
+   [
+    11,
+    12,
+    1
+   ],
+   [
+    12,
+    13,
+    1
+   ],
+   [
+    13,
+    18,
+    1
+   ],
+   [
+    14,
+    15,
+    1
+   ],
+   [
+    15,
+    16,
+    1
+   ],
+   [
+    16,
+    17,
+    1
+   ],
+   [
+    16,
+    19,
+    1
+   ],
+   [
+    17,
+    18,
+    1
+   ]
+  ],
+  "par": 22,
+  "fixed": [
+   [
+    1,
+    5,
+    1
+   ],
+   [
+    3,
+    8,
+    1
+   ]
+  ],
+  "frost": [
+   1,
+   5
+  ],
+  "cairn": -1
+ },
+ {
+  "id": "win42",
+  "ridge": 4,
+  "slot": 2,
+  "title": "Stars Between Stones",
+  "speaker": "Nell Frost",
+  "role": "Winter Cartographer",
+  "intro": "'The stars are coming out between the waystones,' Nell says. 'Map them while they hold still.'",
+  "story": "Pale stars kindle between the black stones. Each finished bridge connects another point of light.",
+  "rows": 8,
+  "cols": 9,
+  "islands": [
+   [
+    0,
+    3,
+    1
+   ],
+   [
+    1,
+    6,
+    1
+   ],
+   [
+    3,
+    1,
+    2
+   ],
+   [
+    3,
+    5,
+    2
+   ],
+   [
+    3,
+    6,
+    3
+   ],
+   [
+    3,
+    8,
+    1
+   ],
+   [
+    4,
+    0,
+    2
+   ],
+   [
+    4,
+    1,
+    4
+   ],
+   [
+    4,
+    8,
+    2
+   ],
+   [
+    5,
+    0,
+    2
+   ],
+   [
+    5,
+    3,
+    3
+   ],
+   [
+    5,
+    5,
+    2
+   ],
+   [
+    6,
+    0,
+    1
+   ],
+   [
+    6,
+    7,
+    1
+   ],
+   [
+    6,
+    8,
+    3
+   ],
+   [
+    7,
+    1,
+    2
+   ],
+   [
+    7,
+    2,
+    2
+   ],
+   [
+    7,
+    3,
+    3
+   ],
+   [
+    7,
+    6,
+    3
+   ],
+   [
+    7,
+    8,
+    2
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    10,
+    1
+   ],
+   [
+    1,
+    4,
+    1
+   ],
+   [
+    2,
+    7,
+    2
+   ],
+   [
+    3,
+    4,
+    1
+   ],
+   [
+    3,
+    11,
+    1
+   ],
+   [
+    4,
+    18,
+    1
+   ],
+   [
+    5,
+    8,
+    1
+   ],
+   [
+    6,
+    7,
+    1
+   ],
+   [
+    6,
+    9,
+    1
+   ],
+   [
+    7,
+    15,
+    1
+   ],
+   [
+    8,
+    14,
+    1
+   ],
+   [
+    9,
+    12,
+    1
+   ],
+   [
+    10,
+    11,
+    1
+   ],
+   [
+    10,
+    17,
+    1
+   ],
+   [
+    13,
+    14,
+    1
+   ],
+   [
+    14,
+    19,
+    1
+   ],
+   [
+    15,
+    16,
+    1
+   ],
+   [
+    16,
+    17,
+    1
+   ],
+   [
+    17,
+    18,
+    1
+   ],
+   [
+    18,
+    19,
+    1
+   ]
+  ],
+  "par": 21,
+  "fixed": [
+   [
+    1,
+    4,
+    1
+   ],
+   [
+    17,
+    18,
+    1
+   ]
+  ],
+  "frost": [
+   0,
+   3
+  ],
+  "cairn": -1
+ },
+ {
+  "id": "win43",
+  "ridge": 4,
+  "slot": 3,
+  "title": "Aurora Anchor",
+  "speaker": "The Long-Night Keeper",
+  "role": "Keeper of Aurora Pass",
+  "intro": "'The anchor keeps the sky from slipping away,' the Keeper says. 'Build true, and it will keep your road too.'",
+  "story": "An iron pin drops into place with a sound like a struck bell. The green light above bends and steadies.",
+  "rows": 8,
+  "cols": 9,
+  "islands": [
+   [
+    0,
+    0,
+    2
+   ],
+   [
+    0,
+    6,
+    2
+   ],
+   [
+    1,
+    0,
+    3
+   ],
+   [
+    1,
+    1,
+    3
+   ],
+   [
+    1,
+    2,
+    3
+   ],
+   [
+    1,
+    3,
+    3
+   ],
+   [
+    1,
+    5,
+    2
+   ],
+   [
+    1,
+    6,
+    2
+   ],
+   [
+    2,
+    2,
+    2
+   ],
+   [
+    3,
+    0,
+    1
+   ],
+   [
+    3,
+    3,
+    2
+   ],
+   [
+    5,
+    1,
+    1
+   ],
+   [
+    5,
+    3,
+    1
+   ],
+   [
+    5,
+    4,
+    2
+   ],
+   [
+    5,
+    8,
+    1
+   ],
+   [
+    6,
+    4,
+    4
+   ],
+   [
+    6,
+    5,
+    1
+   ],
+   [
+    7,
+    2,
+    2
+   ],
+   [
+    7,
+    4,
+    4
+   ],
+   [
+    7,
+    6,
+    2
+   ],
+   [
+    7,
+    7,
+    1
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    0,
+    2,
+    1
+   ],
+   [
+    1,
+    7,
+    1
+   ],
+   [
+    2,
+    3,
+    1
+   ],
+   [
+    2,
+    9,
+    1
+   ],
+   [
+    3,
+    4,
+    1
+   ],
+   [
+    3,
+    11,
+    1
+   ],
+   [
+    4,
+    5,
+    1
+   ],
+   [
+    4,
+    8,
+    1
+   ],
+   [
+    5,
+    6,
+    1
+   ],
+   [
+    5,
+    10,
+    1
+   ],
+   [
+    6,
+    7,
+    1
+   ],
+   [
+    8,
+    17,
+    1
+   ],
+   [
+    10,
+    12,
+    1
+   ],
+   [
+    13,
+    14,
+    1
+   ],
+   [
+    13,
+    15,
+    1
+   ],
+   [
+    15,
+    16,
+    1
+   ],
+   [
+    15,
+    18,
+    2
+   ],
+   [
+    17,
+    18,
+    1
+   ],
+   [
+    18,
+    19,
+    1
+   ],
+   [
+    19,
+    20,
+    1
+   ]
+  ],
+  "par": 22,
+  "fixed": [
+   [
+    5,
+    10,
+    1
+   ],
+   [
+    17,
+    18,
+    1
+   ]
+  ],
+  "frost": [
+   12,
+   13
+  ],
+  "cairn": 6
+ },
+ {
+  "id": "win44",
+  "ridge": 4,
+  "slot": 4,
+  "title": "The Green Road",
+  "speaker": "Orin Vale",
+  "role": "Lantern Keeper",
+  "intro": "'Look up, look up!' Orin laughs. 'The sky has built a road of its own tonight.'",
+  "story": "A river of green and violet light pours over the ridge. Below it, Orin's lantern looks small and warm and entirely enough.",
+  "rows": 9,
+  "cols": 9,
+  "islands": [
+   [
+    0,
+    4,
+    2
+   ],
+   [
+    0,
+    7,
+    2
+   ],
+   [
+    2,
+    0,
+    2
+   ],
+   [
+    2,
+    2,
+    2
+   ],
+   [
+    2,
+    4,
+    4
+   ],
+   [
+    2,
+    7,
+    2
+   ],
+   [
+    3,
+    1,
+    1
+   ],
+   [
+    4,
+    0,
+    3
+   ],
+   [
+    4,
+    1,
+    3
+   ],
+   [
+    4,
+    3,
+    1
+   ],
+   [
+    4,
+    4,
+    2
+   ],
+   [
+    5,
+    0,
+    2
+   ],
+   [
+    5,
+    2,
+    2
+   ],
+   [
+    5,
+    4,
+    4
+   ],
+   [
+    5,
+    7,
+    1
+   ],
+   [
+    6,
+    3,
+    2
+   ],
+   [
+    6,
+    4,
+    4
+   ],
+   [
+    6,
+    6,
+    2
+   ],
+   [
+    6,
+    7,
+    3
+   ],
+   [
+    6,
+    8,
+    2
+   ],
+   [
+    7,
+    3,
+    1
+   ],
+   [
+    8,
+    4,
+    1
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    0,
+    4,
+    1
+   ],
+   [
+    1,
+    5,
+    1
+   ],
+   [
+    2,
+    3,
+    1
+   ],
+   [
+    2,
+    7,
+    1
+   ],
+   [
+    3,
+    4,
+    1
+   ],
+   [
+    4,
+    5,
+    1
+   ],
+   [
+    4,
+    10,
+    1
+   ],
+   [
+    6,
+    8,
+    1
+   ],
+   [
+    7,
+    8,
+    1
+   ],
+   [
+    7,
+    11,
+    1
+   ],
+   [
+    8,
+    9,
+    1
+   ],
+   [
+    10,
+    13,
+    1
+   ],
+   [
+    11,
+    12,
+    1
+   ],
+   [
+    12,
+    13,
+    1
+   ],
+   [
+    13,
+    14,
+    1
+   ],
+   [
+    13,
+    16,
+    1
+   ],
+   [
+    15,
+    16,
+    1
+   ],
+   [
+    15,
+    20,
+    1
+   ],
+   [
+    16,
+    17,
+    1
+   ],
+   [
+    16,
+    21,
+    1
+   ],
+   [
+    17,
+    18,
+    1
+   ],
+   [
+    18,
+    19,
+    2
+   ]
+  ],
+  "par": 24,
+  "fixed": [
+   [
+    3,
+    4,
+    1
+   ],
+   [
+    7,
+    11,
+    1
+   ]
+  ],
+  "frost": [
+   0,
+   6,
+   7
+  ],
+  "cairn": -1
+ },
+ {
+  "id": "win45",
+  "ridge": 4,
+  "slot": 5,
+  "title": "Final Frost",
+  "speaker": "Tamsin Reed",
+  "role": "Ice Surveyor",
+  "intro": "'Last survey point,' Tamsin says. 'The frost has not beaten us yet. Finish it clean.'",
+  "story": "Tamsin checks her final bearing. The last frostbound stone takes its single bridge without a creak.",
+  "rows": 9,
+  "cols": 9,
+  "islands": [
+   [
+    0,
+    5,
+    1
+   ],
+   [
+    0,
+    7,
+    3
+   ],
+   [
+    0,
+    8,
+    3
+   ],
+   [
+    1,
+    2,
+    1
+   ],
+   [
+    2,
+    0,
+    2
+   ],
+   [
+    2,
+    1,
+    2
+   ],
+   [
+    2,
+    4,
+    1
+   ],
+   [
+    3,
+    0,
+    3
+   ],
+   [
+    3,
+    1,
+    3
+   ],
+   [
+    3,
+    2,
+    4
+   ],
+   [
+    3,
+    4,
+    4
+   ],
+   [
+    3,
+    6,
+    3
+   ],
+   [
+    3,
+    7,
+    3
+   ],
+   [
+    4,
+    6,
+    2
+   ],
+   [
+    4,
+    7,
+    3
+   ],
+   [
+    5,
+    2,
+    2
+   ],
+   [
+    6,
+    0,
+    1
+   ],
+   [
+    7,
+    2,
+    2
+   ],
+   [
+    7,
+    3,
+    2
+   ],
+   [
+    7,
+    4,
+    2
+   ],
+   [
+    7,
+    8,
+    2
+   ],
+   [
+    8,
+    7,
+    1
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    1,
+    2,
+    1
+   ],
+   [
+    1,
+    12,
+    1
+   ],
+   [
+    2,
+    20,
+    2
+   ],
+   [
+    3,
+    9,
+    1
+   ],
+   [
+    4,
+    5,
+    1
+   ],
+   [
+    4,
+    7,
+    1
+   ],
+   [
+    5,
+    8,
+    1
+   ],
+   [
+    6,
+    10,
+    1
+   ],
+   [
+    7,
+    8,
+    1
+   ],
+   [
+    7,
+    16,
+    1
+   ],
+   [
+    8,
+    9,
+    1
+   ],
+   [
+    9,
+    10,
+    1
+   ],
+   [
+    9,
+    15,
+    1
+   ],
+   [
+    10,
+    11,
+    1
+   ],
+   [
+    10,
+    19,
+    1
+   ],
+   [
+    11,
+    12,
+    1
+   ],
+   [
+    11,
+    13,
+    1
+   ],
+   [
+    12,
+    14,
+    1
+   ],
+   [
+    13,
+    14,
+    1
+   ],
+   [
+    14,
+    21,
+    1
+   ],
+   [
+    15,
+    17,
+    1
+   ],
+   [
+    17,
+    18,
+    1
+   ],
+   [
+    18,
+    19,
+    1
+   ]
+  ],
+  "par": 25,
+  "fixed": [
+   [
+    2,
+    20,
+    2
+   ],
+   [
+    4,
+    5,
+    1
+   ]
+  ],
+  "frost": [
+   6,
+   8,
+   21
+  ],
+  "cairn": -1
+ },
+ {
+  "id": "win46",
+  "ridge": 4,
+  "slot": 6,
+  "title": "The Winter Crown",
+  "speaker": "The Long-Night Keeper",
+  "role": "Keeper of Aurora Pass",
+  "intro": "'You have reached the crown of the winter road,' the Keeper says. 'Set the final bridge, and let the long night see it.'",
+  "story": "The Winter Crown catches the aurora and throws it across the snow. Every span from Frostgate to Aurora holds bright beneath the dancing sky.",
+  "rows": 9,
+  "cols": 9,
+  "islands": [
+   [
+    0,
+    3,
+    2
+   ],
+   [
+    0,
+    4,
+    3
+   ],
+   [
+    0,
+    6,
+    2
+   ],
+   [
+    1,
+    4,
+    2
+   ],
+   [
+    3,
+    2,
+    1
+   ],
+   [
+    3,
+    3,
+    4
+   ],
+   [
+    3,
+    4,
+    4
+   ],
+   [
+    3,
+    5,
+    3
+   ],
+   [
+    3,
+    6,
+    3
+   ],
+   [
+    4,
+    4,
+    3
+   ],
+   [
+    4,
+    7,
+    2
+   ],
+   [
+    4,
+    8,
+    2
+   ],
+   [
+    5,
+    5,
+    2
+   ],
+   [
+    5,
+    7,
+    2
+   ],
+   [
+    5,
+    8,
+    1
+   ],
+   [
+    6,
+    4,
+    2
+   ],
+   [
+    6,
+    6,
+    1
+   ],
+   [
+    7,
+    0,
+    2
+   ],
+   [
+    7,
+    3,
+    3
+   ],
+   [
+    7,
+    5,
+    2
+   ],
+   [
+    8,
+    0,
+    2
+   ],
+   [
+    8,
+    7,
+    2
+   ]
+  ],
+  "solution": [
+   [
+    0,
+    1,
+    1
+   ],
+   [
+    0,
+    5,
+    1
+   ],
+   [
+    1,
+    2,
+    1
+   ],
+   [
+    1,
+    3,
+    1
+   ],
+   [
+    2,
+    8,
+    1
+   ],
+   [
+    3,
+    6,
+    1
+   ],
+   [
+    4,
+    5,
+    1
+   ],
+   [
+    5,
+    6,
+    1
+   ],
+   [
+    5,
+    18,
+    1
+   ],
+   [
+    6,
+    7,
+    1
+   ],
+   [
+    6,
+    9,
+    1
+   ],
+   [
+    7,
+    8,
+    1
+   ],
+   [
+    7,
+    12,
+    1
+   ],
+   [
+    8,
+    16,
+    1
+   ],
+   [
+    9,
+    15,
+    2
+   ],
+   [
+    10,
+    11,
+    1
+   ],
+   [
+    10,
+    13,
+    1
+   ],
+   [
+    11,
+    14,
+    1
+   ],
+   [
+    12,
+    19,
+    1
+   ],
+   [
+    13,
+    21,
+    1
+   ],
+   [
+    17,
+    18,
+    1
+   ],
+   [
+    17,
+    20,
+    1
+   ],
+   [
+    18,
+    19,
+    1
+   ],
+   [
+    20,
+    21,
+    1
+   ]
+  ],
+  "par": 25,
+  "fixed": [
+   [
+    10,
+    13,
+    1
+   ],
+   [
+    13,
+    21,
+    1
+   ]
+  ],
+  "frost": [
+   2,
+   17,
+   19
+  ],
+  "cairn": 7
+ }
 ]

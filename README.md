@@ -4,12 +4,13 @@ A calm, offline number-bridge (Hashiwokakero) logic puzzle for iPhone and iPad, 
 
 **Join the stones. Rebuild the old road.**
 
-Every carved waystone shows the exact number of bridges it carries. Join stones in the same row or column with one or two bridges, never cross bridges, and reconnect all stones into one network. The 36-section campaign follows an old mountain survey road across six ridges — from Mossgate to Skyroot — restoring a cairn every third section and hanging an illustrated plate every sixth.
+Every carved waystone shows the exact number of bridges it carries. Join stones in the same row or column with one or two bridges, never cross bridges, and reconnect all stones into one network. The 36-section campaign follows an old mountain survey road across six ridges — from Mossgate to Skyroot — restoring a cairn every third section and hanging an illustrated plate every sixth. The **Winter Survey** adds 24 snowbound sections across four passes with sealed spans, frostbound stones and a second ending, **THE WINTER ROAD**.
 
 ## What is in the box
 
-- **36 hand-tested campaign sections** across 6 ridges, growing from 6×6 to 9×9, each with an original short story from a recurring cast of ten speakers.
-- **12 mountain cairns** with illustrated postcards and 6 ridge plates, collected in the Field Atlas.
+- **60 hand-tested sections**: the 36-section campaign across 6 ridges plus the 24-section **Winter Survey** across 4 passes, growing from 6×6 to 9×9 with sixteen recurring speakers.
+- **Winter rules**: **sealed spans** are pre-built locked bridges; **frostbound stones** accept single bridges only.
+- **20 illustrated cairns** (12 campaign + 8 winter) and **10 plates** (6 ridge + 4 pass), collected in the Field Atlas.
 - **Daily Cairn** (8 pools chosen by local date) and **Weekly Trail** (8 pools, Monday–Sunday weeks, 8 collectible medallions).
 - **Genuine puzzle rules**: adjacent visibility, single/double bridges, no crossings, degree sums and full connectivity. Every board is generated and verified to have exactly one connected solution.
 - **On-device HINT solver**, UNDO and two-step RESET; stars compare moves to par (par+4 for 3★, par+10 for 2★).
@@ -26,13 +27,13 @@ Every carved waystone shows the exact number of bridges it carries. Join stones 
 ## Project layout
 
 ```
-scripts/data.gd         36 campaign + 8 daily + 8 weekly puzzle definitions and story/cast copy
-scripts/game_state.gd   rules engine, move/undo/hint, rewards, persistence
+scripts/data.gd         36 campaign + 24 winter + 8 daily + 8 weekly puzzle definitions and story/cast copy
+scripts/game_state.gd   rules engine (incl. sealed/frost rules), move/undo/hint, rewards, persistence
 scripts/main.gd         title, game HUD, modals, Field Atlas, Settings
 scripts/bridge_board.gd interactive waystone board (Stone0..N buttons + custom drawing)
-scripts/capture_shots.gd deterministic 25-shot driver (phone / tall / iPad tiers)
-tests/test_rules.gd     rules, all 36+8+8 solutions, rewards, persistence (11113 checks)
-tests/test_playthrough.gd full UI flow with real buttons (509 checks)
+scripts/capture_shots.gd deterministic 33-shot driver (phone / tall / iPad tiers)
+tests/test_rules.gd     rules, all 60+8+8 solutions, rewards, persistence (16609 checks)
+tests/test_playthrough.gd full UI flow with real buttons incl. 24 winter sections (739 checks)
 tools/make_store_shots.py  App Store frame compositor (8 iPhone + 8 iPad)
 tools/check_pages.py    static site / dimensions validator
 ```
@@ -59,5 +60,6 @@ python3 tools/check_pages.py
 ## Release status
 
 - v1.0 / build 1 · Bundle `com.lixing.waystone` · SKU `WAYSTONE001` · US$4.99 · availability excludes mainland China · Games → Puzzle.
-- **M1 complete (local)**: playable build, rules and full UI tests green, icon, 75 screenshots, 16 store frames, GitHub Pages site, metadata and docs ready. App Store Connect record, iOS archive and submission are not created yet — the existing review queue is still clearing first.
-- See `GDD.md`, `docs/M1_BUILD_REPORT.md` and `APP_STORE_METADATA.md`.
+- **M2 complete (local)**: Winter Survey added; 60 sections, rules 16609 checks / UI 739 checks green, 99 captures across three tiers, 16 refreshed store frames, Pages and CI updated.
+- App Store Connect record, iOS archive and submission for Waystone are not created yet — the existing review queue is still clearing first.
+- See `GDD.md`, `docs/M1_BUILD_REPORT.md`, `docs/M2_BUILD_REPORT.md` and `APP_STORE_METADATA.md`.
