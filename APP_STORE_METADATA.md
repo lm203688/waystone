@@ -1,7 +1,7 @@
 # App Store Metadata — Waystone: A Bridge Puzzle
 
 版本口径：v1.0 / build 1，iPhone + iPad 竖屏，English only，买断制 US$4.99，无广告、无内购、无订阅、无账号。
-**准备状态：仅本地发布材料，尚未创建 App Store Connect 记录、未归档、未上传、未提审。** 等旧一批审核出清后，按原定顺序（Echoes: The Velvet Alibi 先，随后 Harborlight / Waystone）推进。
+**准备状态：ASC 记录 `6850462952` 已创建；元数据、分类、年龄分级、US$4.99 价格、16 张 iPhone/iPad 截图、隐私“未收集数据”、174 个供应国家或地区（不含中国大陆）、build 1 上传与绑定、App Review detail 均已完成。版本 1.0 当前为 `PREPARE_FOR_SUBMISSION`；旧一批审核仍未出清，尚未创建 review submission 或提交审核。**
 
 ## App information
 
